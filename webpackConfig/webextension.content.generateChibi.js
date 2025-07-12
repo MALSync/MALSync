@@ -1,7 +1,6 @@
-const fs = require('fs');
+const fs = require('node:fs');
 const path = require('path');
 const ts = require('typescript');
-const glob = require('glob');
 
 const outputPath = path.resolve(__dirname, '../src/chibiScript/ChibiGeneratorTypes.ts');
 const docsPath = path.resolve(__dirname, '../src/chibiScript/FUNCTIONS.md');
@@ -9,14 +8,21 @@ const docsPath = path.resolve(__dirname, '../src/chibiScript/FUNCTIONS.md');
 const parameterMatrix = {};
 const docs = {};
 
+function findModules(directory, pattern) {
+  return fs
+    .globSync(pattern, { cwd: directory, withFileTypes: true })
+    .filter(entry => entry.isFile())
+    .map(entry =>
+      path.relative(directory, path.join(entry.parentPath, entry.name)).replace(/\\/g, '/'),
+    )
+    .sort();
+}
+
 function generateChibiTypes() {
   console.log('Generating ChibiScript type definitions...');
 
   const functionsDir = path.resolve(__dirname, '../src/chibiScript/functions');
-  const functionFilePaths = glob.sync(path.join(functionsDir, '**/*Functions.ts'));
-  const functionModules = functionFilePaths.map(filePath =>
-    path.relative(functionsDir, filePath).replace(/\\/g, '/'),
-  );
+  const functionModules = findModules(functionsDir, '**/*Functions.ts');
 
   const allFunctionParts = [];
 
@@ -35,10 +41,7 @@ function generateChibiTypes() {
   });
 
   const utilitiesDir = path.resolve(__dirname, '../src/chibiScript/utilities');
-  const utilityFilePaths = glob.sync(path.join(utilitiesDir, '**/*Utilities.ts'));
-  const utilityModules = utilityFilePaths.map(filePath =>
-    path.relative(utilitiesDir, filePath).replace(/\\/g, '/'),
-  );
+  const utilityModules = findModules(utilitiesDir, '**/*Utilities.ts');
 
   const allUtilityParts = [];
 
