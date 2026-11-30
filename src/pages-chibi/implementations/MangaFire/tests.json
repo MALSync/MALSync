@@ -8,22 +8,22 @@
         "sync": false,
         "title": "Solo Leveling",
         "identifier": "52x0",
-        "image": "https://static.mfcdn.nl/79bd/i/a/ac/ac33781ae4e9b3f41ad8b6ff186af636.jpg",
+        "image": "https://s.mfcdn.nl/images/poster/0/61/061aa5ac7055ef667c666aaba85a674c.webp",
         "uiSelector": true,
         "epList": {
-          "198": "https://mangafire.to/title/52x0-solo-leveling/chapter/1872321",
-          "199": "https://mangafire.to/title/52x0-solo-leveling/chapter/1889244"
+          "198": "https://mangafire.to/title/52x0-solo-leveling/chapter/5wjyon",
+          "199": "https://mangafire.to/title/52x0-solo-leveling/chapter/0734x2"
         }
       }
     },
     {
-      "url": "https://mangafire.to/title/52x0-solo-leveling/chapter/1889244",
+      "url": "https://mangafire.to/title/52x0-solo-leveling/chapter/0734x2",
       "expected": {
         "sync": true,
         "title": "Solo Leveling",
         "identifier": "52x0",
         "overviewUrl": "https://mangafire.to/title/52x0-solo-leveling",
-        "nextEpUrl": "https://mangafire.to/title/52x0-solo-leveling/chapter/1907825",
+        "nextEpUrl": "https://mangafire.to/title/52x0-solo-leveling/chapter/7eop9j",
         "episode": 199,
         "uiSelector": false
       }
