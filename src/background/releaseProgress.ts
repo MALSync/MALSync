@@ -86,7 +86,7 @@ async function main() {
   return false;
 }
 
-async function listUpdateWithPOST(state, type) {
+async function listUpdateWithPOST(state: number, type: 'anime' | 'manga') {
   const logger = con.m('release').m(type);
   logger.log('Start', type, state);
   const listProvider = await getList(state, type);
@@ -106,11 +106,11 @@ async function listUpdateWithPOST(state, type) {
     });
 }
 
-async function multiple(Array: listElement[], type, logger = con.m('release')) {
-  if (!Array) {
+async function multiple(updateCandidates: listElement[], type: string, logger = con.m('release')) {
+  if (!updateCandidates) {
     logger.log('No MAL Id List');
   } else {
-    Array.forEach(el => {
+    updateCandidates.forEach(el => {
       let mode = el.options!.p;
       if (!mode) mode = 'default';
       logger.m(el.apiCacheKey).log(el.title, el.cacheKey, el.apiCacheKey, `Mode: ${mode}`);
@@ -129,7 +129,7 @@ async function multiple(Array: listElement[], type, logger = con.m('release')) {
   }
 
   const remoteUpdateList: listElement[] = [];
-  await asyncForEach(Array, async el => {
+  await asyncForEach(updateCandidates, async el => {
     if (!el.apiCacheKey) return;
 
     const releaseItem: undefined | releaseItemInterface = await api.storage.get(
@@ -171,13 +171,11 @@ async function multiple(Array: listElement[], type, logger = con.m('release')) {
     }
   });
 
-  let xhrArray: any = [];
-  if (remoteUpdateList.length > 0) {
-    xhrArray = await predictionXhrPOST(type, remoteUpdateList);
-    await utils.wait(500);
-  }
+  if (!remoteUpdateList.length) return;
+  const xhrArray = await predictionXhrPOST(type, remoteUpdateList);
+  await utils.wait(500);
 
-  xhrArray.forEach(async xhr => {
+  const saveOperations = xhrArray.map(async xhr => {
     const elRef = remoteUpdateList.find(el => xhr.malid === el.apiCacheKey);
     if (!elRef) {
       return;
@@ -207,6 +205,9 @@ async function multiple(Array: listElement[], type, logger = con.m('release')) {
       });
     }
   });
+  const results = await Promise.allSettled(saveOperations);
+  const failed = results.find(result => result.status === 'rejected');
+  if (failed) throw failed.reason;
 }
 
 function setBadgeText(text: string) {

@@ -1,5 +1,6 @@
 setGlobals();
 import { expect } from 'chai';
+import type { listElement } from '../../../../src/_provider/listAbstract';
 import * as sync from '../../../../src/utils/syncHandler';
 import * as Api from '../../utils/apiStub';
 
@@ -72,11 +73,14 @@ describe('Sync Handling', function() {
     });
   });
 
+  it('handles a missing master list', function() {
+    expect(() => sync.generateSync(null, [], [], {}, [])).not.to.throw();
+  });
+
   describe('changeCheck', function() {
-    const mode = 'mirror';
     it('No Change', function() {
       const item = helper.getMasterSlave();
-      sync.changeCheck(item, mode);
+      sync.changeCheck(item);
       expect(item.diff).to.equal(false);
     });
 
@@ -84,7 +88,7 @@ describe('Sync Handling', function() {
       const item = helper.getMasterSlave();
       item.slaves[0].watchedEp = 22;
       delete item.master;
-      sync.changeCheck(item, mode);
+      sync.changeCheck(item);
       expect(item.diff).to.equal(false);
     });
 
@@ -92,7 +96,7 @@ describe('Sync Handling', function() {
       const item = helper.getMasterSlave();
       item.slaves[0].watchedEp = 22;
       const diff = { watchedEp: 15 };
-      sync.changeCheck(item, mode);
+      sync.changeCheck(item);
       expect(item.diff).to.equal(true);
       expect(item.slaves[0].diff).to.deep.equal(diff);
       expect(item.slaves[1].diff).to.deep.equal({});
@@ -102,7 +106,7 @@ describe('Sync Handling', function() {
       const item = helper.getMasterSlave();
       item.master.watchedEp = 22;
       const diff = { watchedEp: 22 };
-      sync.changeCheck(item, mode);
+      sync.changeCheck(item);
       expect(item.diff).to.equal(true);
       expect(item.slaves[0].diff).to.deep.equal(diff);
       expect(item.slaves[1].diff).to.deep.equal(diff);
@@ -112,7 +116,7 @@ describe('Sync Handling', function() {
       const item = helper.getMasterSlave();
       item.master.score = 2;
       const diff = { score: 2 };
-      sync.changeCheck(item, mode);
+      sync.changeCheck(item);
       expect(item.diff).to.equal(true);
       expect(item.slaves[0].diff).to.deep.equal(diff);
       expect(item.slaves[1].diff).to.deep.equal(diff);
@@ -122,7 +126,7 @@ describe('Sync Handling', function() {
       const item = helper.getMasterSlave();
       item.master.watchedEp = 22;
       const diff = { watchedEp: 22 };
-      sync.changeCheck(item, mode);
+      sync.changeCheck(item);
       expect(item.diff).to.equal(true);
       expect(item.slaves[0].diff).to.deep.equal(diff);
       expect(item.slaves[1].diff).to.deep.equal(diff);
@@ -132,7 +136,7 @@ describe('Sync Handling', function() {
       const item = helper.getMasterSlave();
       item.master.status = 2;
       const diff = { status: 2 };
-      sync.changeCheck(item, mode);
+      sync.changeCheck(item);
       expect(item.diff).to.equal(true);
       expect(item.slaves[0].diff).to.deep.equal(diff);
       expect(item.slaves[1].diff).to.deep.equal(diff);
@@ -143,7 +147,7 @@ describe('Sync Handling', function() {
       // @ts-ignore
       item.master.startDate = '1970-01-01';
       const diff = { startDate: '1970-01-01' };
-      sync.changeCheck(item, mode);
+      sync.changeCheck(item);
       expect(item.diff).to.equal(true);
       expect(item.slaves[0].diff).to.deep.equal(diff);
       expect(item.slaves[1].diff).to.deep.equal(diff);
@@ -154,7 +158,7 @@ describe('Sync Handling', function() {
       // @ts-ignore
       item.master.finishDate = '1970-01-01';
       const diff = { finishDate: '1970-01-01' };
-      sync.changeCheck(item, mode);
+      sync.changeCheck(item);
       expect(item.diff).to.equal(true);
       expect(item.slaves[0].diff).to.deep.equal(diff);
       expect(item.slaves[1].diff).to.deep.equal(diff);
@@ -164,7 +168,7 @@ describe('Sync Handling', function() {
       const item = helper.getMasterSlave();
       item.master.rewatchCount = 2;
       const diff = { rewatchCount: 2 };
-      sync.changeCheck(item, mode);
+      sync.changeCheck(item);
       expect(item.diff).to.equal(true);
       expect(item.slaves[0].diff).to.deep.equal(diff);
       expect(item.slaves[1].diff).to.deep.equal(diff);
@@ -183,7 +187,7 @@ describe('Sync Handling', function() {
         status: 2,
         watchedEp: 22,
       };
-      sync.changeCheck(item, mode);
+      sync.changeCheck(item);
       expect(item.diff).to.equal(true);
       expect(item.slaves[0].diff).to.deep.equal(diff1);
       expect(item.slaves[1].diff).to.deep.equal(diff2);
@@ -192,12 +196,11 @@ describe('Sync Handling', function() {
 
   describe('missingCheck', function() {
     const typeArray = ['MAL', 'KITSU', 'ANILIST'];
-    const mode = 'mirror';
 
     it('No missing', function() {
       const item = helper.getMasterSlave();
       const miss = [];
-      sync.missingCheck(item, miss, typeArray, mode);
+      sync.missingCheck(item, miss, typeArray);
       expect(miss).to.deep.equal([]);
     });
 
@@ -212,7 +215,7 @@ describe('Sync Handling', function() {
       delete res.totalEp;
       delete res.uid;
 
-      sync.missingCheck(item, miss, typeArray, mode);
+      sync.missingCheck(item, miss, typeArray);
       expect(miss).to.deep.equal([res]);
     });
 
@@ -229,7 +232,7 @@ describe('Sync Handling', function() {
 
       delete item.master;
 
-      sync.missingCheck(item, miss, typeArray, mode);
+      sync.missingCheck(item, miss, typeArray);
       expect(miss).to.deep.equal([]);
     });
   });
@@ -276,13 +279,13 @@ describe('Sync Handling', function() {
 
   describe('getListProvider', function() {
     const providerList = sync.getListProvider({
-      mal: 'mal',
-      anilist: 'anilist',
-      kitsu: 'kitsu',
-      mangabaka: 'mangabaka',
-      simkl: 'simkl',
-      shiki: 'shiki',
-      animeoshi: 'animeoshi',
+      mal: { text: 'mal', list: null, master: false },
+      anilist: { text: 'anilist', list: null, master: false },
+      kitsu: { text: 'kitsu', list: null, master: false },
+      mangabaka: { text: 'mangabaka', list: null, master: false },
+      simkl: { text: 'simkl', list: null, master: false },
+      shiki: { text: 'shiki', list: null, master: false },
+      animeoshi: { text: 'animeoshi', list: null, master: false },
     });
     it('providerType', function() {
       for (const i in providerList) {
@@ -291,12 +294,12 @@ describe('Sync Handling', function() {
     });
     it('providerSettings', function() {
       for (const i in providerList) {
-        expect(providerList[i].providerSettings).to.be.oneOf(['mal', 'anilist', 'kitsu', 'mangabaka', 'simkl', 'shiki', 'animeoshi']);
+        expect(providerList[i].providerSettings.text).to.be.oneOf(['mal', 'anilist', 'kitsu', 'mangabaka', 'simkl', 'shiki', 'animeoshi']);
       }
     });
   });
 
-  describe('retriveLists', function() {
+  describe('retrieveLists', function() {
     function getProviderListList() {
       const providerList = sync.getListProvider({
         mal: {
@@ -336,18 +339,33 @@ describe('Sync Handling', function() {
         }
       });
 
-      for (const i in providerList) {
-        providerList[i].listProvider = providerList[i].providerType;
-      }
-
       return providerList;
     }
 
-    let getListStub = (prov, type) => {
-      return new Promise((resolve, reject) => {
-        resolve(prov);
-      });
-    };
+    const providers = getProviderListList();
+
+    async function getListStub(
+      provider: Parameters<typeof sync.getList>[0],
+      type: 'anime' | 'manga',
+    ): Promise<listElement[]> {
+      const { providerType } = providers.find(entry => entry.listProvider === provider)!;
+      return [
+        {
+          ...helper.getItem(),
+          uid: providerType,
+          type,
+          apiCacheKey: 19815,
+          cacheKey: 19815,
+          image: '',
+          tags: '',
+          fn: {
+            continueUrl: () => '',
+            initProgress: async () => {},
+            progress: null,
+          },
+        },
+      ];
+    }
 
     it('MAL Master', async function() {
       const stub = Api.getStub({
@@ -360,10 +378,10 @@ describe('Sync Handling', function() {
       Api.setStub(stub);
 
       const providerList = getProviderListList();
-      const res = await sync.retriveLists(providerList, 'anime', getListStub);
+      const res = await sync.retrieveLists(providerList, 'anime', getListStub);
 
-      expect(res.master).equal('MAL');
-      expect(res.slaves).to.not.include('MAL');
+      expect(res.master && res.master[0].uid).equal('MAL');
+      expect(res.slaves.map(list => list[0].uid)).to.not.include('MAL');
       expect(res.slaves).to.have.length(res.typeArray.length - 1);
       expect(res.typeArray).to.deep.equal(['MAL', 'ANILIST', 'KITSU', 'MANGABAKA', 'SIMKL', 'SHIKI', 'ANIMEOSHI']);
     });
@@ -379,11 +397,11 @@ describe('Sync Handling', function() {
       Api.setStub(stub);
 
       const providerList = getProviderListList();
-      const res = await sync.retriveLists(providerList, 'anime', getListStub);
+      const res = await sync.retrieveLists(providerList, 'anime', getListStub);
 
-      expect(res.master).equal('ANILIST');
+      expect(res.master && res.master[0].uid).equal('ANILIST');
       expect(res.slaves).to.have.length(res.typeArray.length - 1);
-      expect(res.slaves).to.not.include('ANILIST');
+      expect(res.slaves.map(list => list[0].uid)).to.not.include('ANILIST');
     });
 
     it('KITSU Master', async function() {
@@ -396,11 +414,11 @@ describe('Sync Handling', function() {
       });
       Api.setStub(stub);
       const providerList = getProviderListList();
-      const res = await sync.retriveLists(providerList, 'anime', getListStub);
+      const res = await sync.retrieveLists(providerList, 'anime', getListStub);
 
-      expect(res.master).equal('KITSU');
+      expect(res.master && res.master[0].uid).equal('KITSU');
       expect(res.slaves).to.have.length(res.typeArray.length - 1);
-      expect(res.slaves).to.not.include('KITSU');
+      expect(res.slaves.map(list => list[0].uid)).to.not.include('KITSU');
     });
 
     it('SIMKL Master', async function() {
@@ -414,11 +432,11 @@ describe('Sync Handling', function() {
       Api.setStub(stub);
 
       const providerList = getProviderListList();
-      const res = await sync.retriveLists(providerList, 'anime', getListStub);
+      const res = await sync.retrieveLists(providerList, 'anime', getListStub);
 
-      expect(res.master).equal('SIMKL');
+      expect(res.master && res.master[0].uid).equal('SIMKL');
       expect(res.slaves).to.have.length(res.typeArray.length - 1);
-      expect(res.slaves).to.not.include('SIMKL');
+      expect(res.slaves.map(list => list[0].uid)).to.not.include('SIMKL');
     });
 
     it('SIMKL MAL Master', async function() {
@@ -432,11 +450,11 @@ describe('Sync Handling', function() {
       Api.setStub(stub);
 
       const providerList = getProviderListList();
-      const res = await sync.retriveLists(providerList, 'manga', getListStub);
+      const res = await sync.retrieveLists(providerList, 'manga', getListStub);
 
-      expect(res.master).equal('MAL');
+      expect(res.master && res.master[0].uid).equal('MAL');
       expect(res.slaves).to.have.length(res.typeArray.length - 1);
-      expect(res.slaves).to.not.include('MAL');
+      expect(res.slaves.map(list => list[0].uid)).to.not.include('MAL');
     });
 
     it('SHIKI Master', async function() {
@@ -449,11 +467,11 @@ describe('Sync Handling', function() {
       });
       Api.setStub(stub);
       const providerList = getProviderListList();
-      const res = await sync.retriveLists(providerList, 'anime', getListStub);
+      const res = await sync.retrieveLists(providerList, 'anime', getListStub);
 
-      expect(res.master).equal('SHIKI');
+      expect(res.master && res.master[0].uid).equal('SHIKI');
       expect(res.slaves).to.have.length(res.typeArray.length - 1);
-      expect(res.slaves).to.not.include('SHIKI');
+      expect(res.slaves.map(list => list[0].uid)).to.not.include('SHIKI');
     });
 
     it('MANGABAKA Master', async function () {
@@ -466,25 +484,15 @@ describe('Sync Handling', function() {
       });
       Api.setStub(stub);
       const providerList = getProviderListList();
-      const res = await sync.retriveLists(providerList, 'manga', getListStub);
+      const res = await sync.retrieveLists(providerList, 'manga', getListStub);
 
-      expect(res.master).equal('MANGABAKA');
+      expect(res.master && res.master[0].uid).equal('MANGABAKA');
       expect(res.slaves).to.have.length(res.typeArray.length - 1);
-      expect(res.slaves).to.not.include('MANGABAKA');
+      expect(res.slaves.map(list => list[0].uid)).to.not.include('MANGABAKA');
     });
 
 
     it('typeArray', async function() {
-      getListStub = (prov, type) => {
-        return new Promise((resolve, reject) => {
-          if (prov === 'KITSU') {
-            reject([]);
-            return;
-          }
-          resolve(prov);
-        });
-      };
-
       const stub = Api.getStub({
         settings: {
           syncMode: 'MAL',
@@ -495,7 +503,11 @@ describe('Sync Handling', function() {
       Api.setStub(stub);
 
       const providerList = getProviderListList();
-      const res = await sync.retriveLists(providerList, 'anime', getListStub);
+      const kitsu = providerList.find(entry => entry.providerType === 'KITSU')!;
+      const res = await sync.retrieveLists(providerList, 'anime', async (provider, type) => {
+        if (provider === kitsu.listProvider) throw [];
+        return getListStub(provider, type);
+      });
 
       expect(res.typeArray).to.deep.equal(['MAL', 'ANILIST', 'MANGABAKA', 'SIMKL', 'SHIKI', 'ANIMEOSHI']);
     });
