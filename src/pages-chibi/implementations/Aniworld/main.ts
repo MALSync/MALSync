@@ -1,6 +1,8 @@
 import type { ChibiGenerator } from '../../../chibiScript/ChibiGenerator';
 import { PageInterface } from '../../pageInterface';
 
+// URL layout: https://aniworld.to/anime/{slug}/staffel-{n}/episode-{n}
+// Movies live in "staffel-0" (labelled "Filme" on the site)
 export const Aniworld: PageInterface = {
   name: 'Aniworld',
   type: 'anime',
@@ -9,18 +11,14 @@ export const Aniworld: PageInterface = {
   urls: {
     match: ['*://aniworld.to/*'],
   },
-  search: 'https://aniworld.to/search?q={searchterm}',
+  search: 'https://aniworld.to/suche?term={searchterm}',
   sync: {
     isSyncPage($c) {
       return $c
         .and(
-          $c.url().urlPart(4).equals('stream').run(),
-          $c
-            .url()
-            .urlPart(7)
-            .ifNotReturn($c.boolean(false).run())
-            .matches('^(episode|film)-')
-            .run(),
+          $c.url().urlPart(3).equals('anime').run(),
+          $c.url().urlPart(5).boolean().run(),
+          $c.url().urlPart(6).ifNotReturn($c.boolean(false).run()).matches('^episode-\\d+').run(),
         )
         .run();
     },
@@ -39,7 +37,7 @@ export const Aniworld: PageInterface = {
           $c.exec(isMovie).run(),
           $c
             .url()
-            .urlPart(5)
+            .urlPart(4)
             .concat('?m=')
             .concat($c.exec(getMovieTitle).split(' ').join('-').string().toLowerCase().run())
             .run(),
@@ -51,12 +49,12 @@ export const Aniworld: PageInterface = {
       return $c
         .url()
         .split('/')
-        .slice(0, $c.if($c.exec(isMovie).run(), $c.number(6).run(), $c.number(7).run()).run())
+        .slice(0, $c.if($c.exec(isMovie).run(), $c.number(5).run(), $c.number(6).run()).run())
         .join('/')
         .run();
     },
     getEpisode($c) {
-      return $c.url().urlPart(7).split('-').at(1).number().run();
+      return $c.url().urlPart(6).split('-').at(1).number().run();
     },
     getSeason($c) {
       return $c.this('overview.getSeason').run();
@@ -66,9 +64,10 @@ export const Aniworld: PageInterface = {
     },
     nextEpUrl($c) {
       return $c
-        .querySelector('div.hosterSiteDirectNav > ul:nth-of-type(2) a.active')
+        .querySelector('#episode-nav a.is-current')
         .ifNotReturn()
-        .parent()
+        .closest('li')
+        .ifNotReturn()
         .next()
         .ifNotReturn()
         .find('a')
@@ -83,18 +82,19 @@ export const Aniworld: PageInterface = {
     isOverviewPage($c) {
       return $c
         .and(
-          $c.url().urlPart(4).equals('stream').run(),
-          $c.url().urlPart(5).boolean().run(),
-          $c.url().urlPart(7).boolean().not().run(),
+          $c.url().urlPart(3).equals('anime').run(),
+          $c.url().urlPart(4).boolean().run(),
+          $c.url().urlPart(6).boolean().not().run(),
+          $c.querySelector('#season-nav').boolean().run(),
           $c.exec(isMovie).not().run(),
         )
         .run();
     },
     getTitle($c) {
-      return $c.querySelector('div.series-title > h1 > span').ifNotReturn().text().trim().run();
+      return $c.querySelector('.breadcrumb .show-name a').ifNotReturn().text().trim().run();
     },
     getIdentifier($c) {
-      return $c.url().urlPart(5).concat('?s=').concat($c.exec(getSeasonPart).run()).run();
+      return $c.url().urlPart(4).concat('?s=').concat($c.exec(getSeasonPart).run()).run();
     },
     getSeason($c) {
       return $c.exec(getSeason).run();
@@ -104,7 +104,7 @@ export const Aniworld: PageInterface = {
     },
     getImage($c) {
       return $c
-        .querySelector('.seriesCoverBox img')
+        .querySelector('.series-hero__poster img')
         .ifNotReturn()
         .getAttribute('data-src')
         .ifNotReturn()
@@ -112,18 +112,18 @@ export const Aniworld: PageInterface = {
         .run();
     },
     uiInjection($c) {
-      return $c.querySelector('div.hosterSiteDirectNav').ifNotReturn().uiBefore().run();
+      return $c.querySelector('#season-nav').ifNotReturn().uiBefore().run();
     },
   },
   list: {
     elementsSelector($c) {
-      return $c.querySelectorAll('div.hosterSiteDirectNav > ul:nth-of-type(2) > li > a').run();
+      return $c.querySelectorAll('#episode-nav a[href*="/episode-"]').run();
     },
     elementUrl($c) {
       return $c.getAttribute('href').ifNotReturn().urlAbsolute().run();
     },
     elementEp($c) {
-      return $c.text().number().run();
+      return $c.getAttribute('href').ifNotReturn().regex('episode-(\\d+)$', 1).number().run();
     },
   },
   lifecycle: {
@@ -136,15 +136,40 @@ export const Aniworld: PageInterface = {
   },
 };
 
-function isMovie($c: ChibiGenerator<unknown>) {
-  return $c.url().urlPart(6).equals('filme');
+// "staffel-N" from the url, the bare series page shows the season highlighted in the season nav
+function getSeasonPart($c: ChibiGenerator<unknown>) {
+  return $c
+    .coalesce(
+      $c.fn($c.url().urlPart(5).ifNotReturn().run()).run(),
+      $c
+        .fn(
+          $c
+            .querySelector('#season-nav a.is-current')
+            .ifNotReturn()
+            .getAttribute('href')
+            .ifNotReturn()
+            .urlAbsolute()
+            .urlPart(5)
+            .run(),
+        )
+        .run(),
+      $c.string('staffel-1').run(),
+    )
+    .string();
 }
 
+function isMovie($c: ChibiGenerator<unknown>) {
+  return $c.exec(getSeasonPart).equals('staffel-0');
+}
+
+// English title of the movie, the german title is shown instead when available
 function getMovieTitle($c: ChibiGenerator<unknown>) {
   return $c
-    .querySelector('div.hosterSiteTitle > h2 > small.episodeEnglishTitle')
-    .ifNotReturn()
-    .text()
+    .coalesce(
+      $c.fn($c.querySelector('.episode-title__alt').ifNotReturn().text().run()).run(),
+      $c.fn($c.querySelector('.episode-title__main').ifNotReturn().text().run()).run(),
+    )
+    .string()
     .replaceRegex('\\[[A-Za-z\\0-9]+\\]', '', 'gm')
     .trim();
 }
@@ -152,13 +177,6 @@ function getMovieTitle($c: ChibiGenerator<unknown>) {
 // Seasons are numbered like tvdb, movies keep the default
 function getRuleSet($c: ChibiGenerator<unknown>) {
   return $c.exec(isMovie).not().ifNotReturn().ruleSet('tvdb');
-}
-
-// staffel-N in the url, the series page shows season 1
-function getSeasonPart($c: ChibiGenerator<unknown>) {
-  return $c
-    .coalesce($c.fn($c.url().urlPart(6).ifNotReturn().run()).run(), $c.string('staffel-1').run())
-    .string();
 }
 
 function getSeason($c: ChibiGenerator<unknown>) {
