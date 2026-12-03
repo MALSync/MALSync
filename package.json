@@ -143,5 +143,9 @@
   },
   "allowScripts": {
     "puppeteer@25.3.0": true
-  }
+  },
+  "trustedDependencies": [
+    "unrs-resolver",
+    "puppeteer"
+  ]
 }
