@@ -1,4 +1,5 @@
 import { pageInterface, pageState } from '../pages/pageInterface';
+import type { SingleAbstract } from '../_provider/singleAbstract';
 import { getSingle } from '../_provider/singleFactory';
 import { hideFloatbutton, initFloatButton, showFloatbutton } from '../floatbutton/init';
 import { providerTemplates } from '../provider/templates';
@@ -44,9 +45,9 @@ export class SyncPage {
   public strongVolumes = false;
 
   constructor(
-    public url,
+    public url: string,
     public pages,
-    protected floatClick: any = () => {
+    protected floatClick: (page: SyncPage) => void = () => {
       throw 'No click handling found';
     },
   ) {
@@ -93,7 +94,7 @@ export class SyncPage {
     }
   }
 
-  private getPage(url) {
+  private getPage(url: string) {
     if (this.pages.type) return this.pages;
     return getPageConfig(url, this.pages);
   }
@@ -147,7 +148,7 @@ export class SyncPage {
     clearInterval(this.imageFallbackInterval);
   }
 
-  setSearchObj(searchObj) {
+  setSearchObj(searchObj: SearchClass | undefined) {
     if (searchObj) {
       showFloatbutton();
     } else if (api.settings.get('floatButtonCorrection')) {
@@ -162,7 +163,7 @@ export class SyncPage {
     this.setSearchObj(undefined);
     this.url = curUrl;
     this.browsingtime = Date.now();
-    let tempSingle;
+    let tempSingle: SingleAbstract | undefined;
 
     if (this.page.isSyncPage(this.url)) {
       this.loadUI();

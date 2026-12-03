@@ -12,9 +12,7 @@ import importRules from '../rules/importRules.mjs';
 import { adaptAirbnbConfigs } from '../utils/airbnb.mjs';
 
 export default mergeAll(
-  /** @type {import('eslint').Linter.FlatConfig<import('eslint').Linter.RulesRecord>[]} */ (
-    jQueryUnsafeMalSync.configs?.recommended || []
-  ),
+  /** @type {import('eslint').Linter.Config[]} */ (jQueryUnsafeMalSync.configs?.recommended || []),
   [
     merge(
       //
