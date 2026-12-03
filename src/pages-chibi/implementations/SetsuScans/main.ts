@@ -1,14 +1,17 @@
 import { PageInterface } from '../../pageInterface';
 
+const chapterTitleLink = 'main h1 > a[href^="/manga/"]';
+const readerImages = 'main div:has(> div > h1 > a[href^="/manga/"]) > div.w-full.justify-center';
+
 export const SetsuScans: PageInterface = {
   name: 'SetsuScans',
-  domain: 'https://setsuscans.com',
+  domain: 'https://manga.saytsu.com',
   languages: ['English'],
   type: 'manga',
   urls: {
-    match: ['*://setsuscans.com/*'],
+    match: ['*://manga.saytsu.com/*'],
   },
-  search: 'https://setsuscans.com/?s={searchtermPlus}&post_type=wp-manga',
+  search: 'https://manga.saytsu.com/?search={searchtermPlus}',
   sync: {
     isSyncPage($c) {
       return $c
@@ -20,17 +23,14 @@ export const SetsuScans: PageInterface = {
         .run();
     },
     getTitle($c) {
-      return $c.querySelector('.breadcrumb a[href*="/manga/"]').text().trim().run();
+      return $c.querySelector(chapterTitleLink).text().trim().run();
     },
     getIdentifier($c) {
       return $c.url().urlPart(4).run();
     },
-    getImage($c) {
-      return $c.querySelector('[property="og:image"]').getAttribute('content').ifNotReturn().run();
-    },
     getOverviewUrl($c) {
       return $c
-        .querySelector('.breadcrumb a[href*="/manga/"]')
+        .querySelector(chapterTitleLink)
         .getAttribute('href')
         .ifNotReturn()
         .urlAbsolute()
@@ -40,12 +40,18 @@ export const SetsuScans: PageInterface = {
       return $c.url().urlPart(5).regex('chapter[_-]?(\\d+)', 1).number().ifNotReturn().run();
     },
     nextEpUrl($c) {
-      return $c.querySelector('.next_page').getAttribute('href').ifNotReturn().urlAbsolute().run();
+      // Prev/Next are <a> when available, otherwise <span>
+      return $c
+        .querySelector('main div:has(> div > select) > a:last-child')
+        .getAttribute('href')
+        .ifNotReturn()
+        .urlAbsolute()
+        .run();
     },
     readerConfig: [
       {
-        current: $c => $c.querySelectorAll('.reading-content img').countAbove().run(),
-        total: $c => $c.querySelectorAll('.reading-content img').length().run(),
+        current: $c => $c.querySelectorAll(readerImages).countAbove().run(),
+        total: $c => $c.querySelectorAll(readerImages).length().run(),
       },
     ],
   },
@@ -60,21 +66,30 @@ export const SetsuScans: PageInterface = {
         .run();
     },
     getTitle($c) {
-      return $c.querySelector('h1').getBaseText().trim().run();
+      return $c.querySelector('#details-section h1').text().trim().run();
     },
     getIdentifier($c) {
       return $c.this('sync.getIdentifier').run();
     },
     getImage($c) {
-      return $c.querySelector('.summary_image img').getAttribute('src').ifNotReturn().run();
+      return $c
+        .querySelector('meta[property="og:image"]')
+        .ifNotReturn()
+        .getAttribute('content')
+        .ifNotReturn()
+        .setVariable('ogImage')
+        .contains($c.string('/').concat($c.this('sync.getIdentifier').run()).concat('/').run())
+        .ifNotReturn()
+        .getVariable('ogImage')
+        .run();
     },
     uiInjection($c) {
-      return $c.querySelector('.tab-summary').uiAfter().run();
+      return $c.querySelector('#details-section div:has(> h1)').uiAfter().run();
     },
   },
   list: {
     elementsSelector($c) {
-      return $c.querySelectorAll('.wp-manga-chapter > a').run();
+      return $c.querySelectorAll('#details-section a[href*="/chapter-"]').run();
     },
     elementUrl($c) {
       return $c.getAttribute('href').urlAbsolute().run();
@@ -90,8 +105,32 @@ export const SetsuScans: PageInterface = {
     ready($c) {
       return $c.detectURLChanges($c.trigger().run()).domReady().trigger().run();
     },
+    syncIsReady($c) {
+      return $c
+        .waitUntilTrue(
+          $c
+            .querySelector('main select')
+            .ifNotReturn()
+            .elementValue()
+            .equals($c.url().urlPart(5).run())
+            .run(),
+        )
+        .trigger()
+        .run();
+    },
     overviewIsReady($c) {
-      return $c.waitUntilTrue($c.querySelector('.version-chap').boolean().run()).trigger().run();
+      return $c
+        .waitUntilTrue($c.querySelector('#details-section h1').boolean().run())
+        .trigger()
+        .run();
+    },
+    listChange($c) {
+      return $c
+        .detectChanges(
+          $c.querySelectorAll('#details-section a[href*="/chapter-"]').length().run(),
+          $c.trigger().run(),
+        )
+        .run();
     },
   },
 };

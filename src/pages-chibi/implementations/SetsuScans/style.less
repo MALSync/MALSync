@@ -1,17 +1,18 @@
 @import './../pages';
-@highlightStyle: 3;
-@activeEp: var(--madara-main-color);
+
+// Black/white glass design of the site
+@boxBackground: rgba(255, 255, 255, 0.06);
+@boxFontColor: #ffffff;
+@boxBorderRadius: 16px;
+@boxHighlightBackground: rgba(255, 255, 255, 0.15);
+@boxOptionsBackground: #121212;
+@boxOptionsFontColor: #ffffff;
+@activeEp: rgba(255, 255, 255, 0.15);
 
 #malp {
-  color: white;
-  font-size: 16px;
-  .malp-group-value-section {
-    display: flex;
-  }
+  font-size: 14px;
+  margin-bottom: 16px;
   .malp-group-field {
-    border-color: var(--madara-main-color) !important;
-  }
-  .malp-group-field:hover {
-    color: var(--madara-main-color) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
   }
 }
