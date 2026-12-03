@@ -2,7 +2,7 @@ import { PageInterface } from '../../pageInterface';
 
 export const AnimeUnity: PageInterface = {
   name: 'AnimeUnity',
-  domain: 'https://animeunity.cx',
+  domain: 'https://animeunity.cv',
   languages: ['Italian'],
   type: 'anime',
   urls: {
@@ -12,6 +12,7 @@ export const AnimeUnity: PageInterface = {
       '*://*.animeunity.to/anime/*',
       '*://*.animeunity.co/anime/*',
       '*://*.animeunity.cx/*',
+      '*://*.animeunity.cv/*',
     ],
   },
   sync: {
