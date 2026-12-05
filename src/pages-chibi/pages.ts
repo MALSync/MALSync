@@ -130,6 +130,7 @@ import { Dragonroll } from './implementations/Dragonroll/main';
 import { FindAnime } from './implementations/FindAnime/main';
 import { UAni } from './implementations/UAni/main';
 import { AniTube } from './implementations/AniTube/main';
+import { Otakudesu } from './implementations/Otakudesu/main';
 
 export const pages: { [key: string]: PageInterface } = {
   animeav1,
@@ -262,4 +263,5 @@ export const pages: { [key: string]: PageInterface } = {
   FindAnime,
   UAni,
   AniTube,
+  Otakudesu,
 };
