@@ -110,6 +110,10 @@ export class UserList extends ListAbstract {
       this.username = await this.getUsername();
     }
 
+    if (this.status === definitions.status.All && !this.modes.frontend && !this.compact) {
+      return this.getSyncPart();
+    }
+
     let query = `
     query ($page: Int, $userName: String, $type: MediaType, $status: MediaListStatus, $sort: [MediaListSort] ) {
       Page (page: $page, perPage: 100) {
@@ -199,6 +203,64 @@ export class UserList extends ListAbstract {
 
       return this.prepareData(data, this.listType);
     });
+  }
+
+  private async getSyncPart(): Promise<listElement[]> {
+    // List Sync needs the whole collection. Chunks allow 500 entries instead
+    // of the much smaller Page limit, reducing API use for large libraries.
+    const query = `
+      query ($chunk: Int, $userName: String, $type: MediaType) {
+        MediaListCollection(userName: $userName, type: $type, chunk: $chunk, perChunk: 500) {
+          hasNextChunk
+          lists {
+            entries {
+              status
+              startedAt { year month day }
+              completedAt { year month day }
+              repeat
+              score(format: POINT_100)
+              progress
+              progressVolumes
+              notes
+              media {
+                siteUrl
+                id
+                idMal
+                episodes
+                chapters
+                volumes
+                status
+                averageScore
+                coverImage { large extraLarge }
+                bannerImage
+                title { userPreferred }
+              }
+            }
+          }
+        }
+      }
+    `;
+    const res = await helper.apiCall(query, {
+      chunk: this.offset,
+      userName: this.username,
+      type: this.listType.toUpperCase(),
+    });
+    const collection = res.data.MediaListCollection;
+    // Custom lists may repeat entries from status groups or previous chunks.
+    const seen = new Set(this.templist.map(entry => entry.uid));
+    const entries: any[] = [];
+    (collection.lists ?? []).forEach(group => {
+      (group.entries ?? []).forEach(entry => {
+        if (!seen.has(entry.media.id)) {
+          seen.add(entry.media.id);
+          entries.push(entry);
+        }
+      });
+    });
+    const data = await this.prepareData(entries, this.listType);
+    this.offset += 1;
+    this.done = !collection.hasNextChunk;
+    return data;
   }
 
   private async prepareData(data, listType): Promise<listElement[]> {
