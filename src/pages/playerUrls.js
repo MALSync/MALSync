@@ -188,13 +188,10 @@ module.exports = {
   // Anime365
   anime365: {
     match: [
+      '*://smotret-anime.co/translations/embed/*',
       '*://smotret-anime.org/translations/embed/*',
-      '*://anime365.ru/translations/embed/*',
-      '*://anime-365.ru/translations/embed/*',
       '*://smotret-anime.online/translations/embed/*',
       '*://smotret-anime.com/translations/embed/*',
-      '*://smotret-anime.ru/translations/embed/*',
-      '*://smotretanime.ru/translations/embed/*',
       '*://smotret-anime.app/translations/embed/*',
     ],
   },
