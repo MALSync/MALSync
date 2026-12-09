@@ -110,6 +110,27 @@ async function mangapark() {
   addChibiUrls('MangaPark', formattedUrls);
 }
 
+async function comix() {
+  const response = await fetch('https://mycomix.info');
+  const body = await response.text();
+
+  const $ = cheerio.load(body);
+
+  const urls = $('.domain-grid a[href*="//comix"]')
+    .map((i, el) => new URL($(el).attr('href')))
+    .get();
+
+  if (!urls.length) {
+    throw new Error('No domains found');
+  }
+
+  let formattedUrls = [];
+  for (const url of urls) {
+    formattedUrls.push('*://' + url.hostname + '/*');
+  }
+  addChibiUrls('Comix', formattedUrls);
+}
+
 function addPageUrls(page, urls) {
   logFoundUrls(page, urls, URL_TYPES.PAGE);
 
@@ -274,6 +295,7 @@ async function start() {
     miruro,
     mangapark,
     anikoto,
+    comix,
   };
 
   // Lists all jobs to launch in parallel used in autoUrls.yml

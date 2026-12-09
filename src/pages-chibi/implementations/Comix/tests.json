@@ -1,39 +1,39 @@
 {
   "title": "Comix",
-  "url": "https://comix.to/",
+  "url": "https://comix.li/",
   "testCases": [
     {
-      "url": "https://comix.to/title/3z2z2-reincarnated-as-a-sword/2734337-chapter-84",
+      "url": "https://comix.li/title/3z2z2-reincarnated-as-a-sword/2734337-chapter-84",
       "expected": {
         "sync": true,
         "title": "I Was a Sword When I Reincarnated (MangaToon)",
         "identifier": "3z2z2",
-        "overviewUrl": "https://comix.to/title/3z2z2-i-was-a-sword-when-i-reincarnated-mangatoon",
+        "overviewUrl": "https://comix.li/title/3z2z2-i-was-a-sword-when-i-reincarnated-mangatoon",
         "episode": 84,
         "uiSelector": false
       }
     },
     {
-      "url": "https://comix.to/title/3z2z2-reincarnated-as-a-sword/1679664-chapter-84",
+      "url": "https://comix.li/title/3z2z2-reincarnated-as-a-sword/1679664-chapter-84",
       "expected": {
         "sync": true,
         "title": "I Was a Sword When I Reincarnated (MangaToon)",
         "identifier": "3z2z2",
-        "overviewUrl": "https://comix.to/title/3z2z2-i-was-a-sword-when-i-reincarnated-mangatoon",
+        "overviewUrl": "https://comix.li/title/3z2z2-i-was-a-sword-when-i-reincarnated-mangatoon",
         "episode": 84,
         "uiSelector": false
       }
     },
     {
-      "url": "https://comix.to/title/3z2z2-reincarnated-as-a-sword",
+      "url": "https://comix.li/title/3z2z2-reincarnated-as-a-sword",
       "expected": {
         "sync": false,
         "title": "I Was a Sword When I Reincarnated (MangaToon)",
         "identifier": "3z2z2",
-        "image": "https://static.comix.to/bfbe/i/f/a0/68dec74db0a14@280.jpg",
+        "image": "https://comix.li/images/covers/70/ac/70acf9c16f2786a8c2a5e1a461f2b2d8cc23c782@280.jpg",
         "uiSelector": true,
         "epList": {
-          "84": "https://comix.to/title/3z2z2-i-was-a-sword-when-i-reincarnated-mangatoon/1679664-chapter-84"
+          "84": "https://comix.li/title/3z2z2-i-was-a-sword-when-i-reincarnated-mangatoon/11505824-chapter-84"
         }
       }
     }

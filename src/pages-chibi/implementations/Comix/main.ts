@@ -7,7 +7,7 @@ export const Comix: PageInterface = {
   domain: 'https://comix.to',
   languages: ['English'],
   urls: {
-    match: ['*://comix.to/*'],
+    match: ['*://comix.to/*', '*://comix.li/*', '*://comix.st/*', '*://comix.ws/*'],
   },
   search: 'https://comix.to/browse?q={searchtermPlus}&sort=relevance%3Adesc',
   sync: {
@@ -56,7 +56,12 @@ export const Comix: PageInterface = {
       return getJsonData($c).get('manga_id').run();
     },
     getImage($c) {
-      return $c.querySelector('.mpage__poster img').getAttribute('src').ifNotReturn().run();
+      return $c
+        .querySelector('.mpage__poster img')
+        .getAttribute('src')
+        .ifNotReturn()
+        .urlAbsolute()
+        .run();
     },
     uiInjection($c) {
       return $c.querySelector('.mpage__desc-wrap').uiBefore().run();
