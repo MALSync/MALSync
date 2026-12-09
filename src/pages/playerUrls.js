@@ -193,6 +193,10 @@ module.exports = {
       '*://smotret-anime.online/translations/embed/*',
       '*://smotret-anime.com/translations/embed/*',
       '*://smotret-anime.app/translations/embed/*',
+      '*://smotretanime.ru/translations/embed/*',
+      '*://smotret=anime.ru/translations/embed/*',
+      '*://anime365.ru/translations/embed/*',
+      '*://anime-365.ru/translations/embed/*',
     ],
   },
   // Neko-sama

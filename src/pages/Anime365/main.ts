@@ -21,6 +21,10 @@ export const Anime365: pageInterface = {
     'https://smotret-anime.online',
     'https://smotret-anime.com',
     'https://smotret-anime.app',
+    'https://anime365.ru',
+    'https://anime-365.ru',
+    'https://smotretanime.ru',
+    'https://smotret-anime.ru',
   ],
   type: 'anime',
   isSyncPage(url) {

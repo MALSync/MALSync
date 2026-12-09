@@ -6,7 +6,11 @@
       "*://smotret-anime.org/*",
       "*://smotret-anime.online/*",
       "*://smotret-anime.com/*",
-      "*://smotret-anime.app/*"
+      "*://smotret-anime.app/*",
+      "*://anime365.ru/*",
+      "*://anime-365.ru/*",
+      "*://smotretanime.ru/*",
+      "*://smotret-anime.ru/*"
     ]
   }
 }
