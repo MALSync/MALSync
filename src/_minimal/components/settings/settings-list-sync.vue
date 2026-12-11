@@ -33,11 +33,7 @@
         />
       </Section>
       <div class="provider-section">
-        <div
-          v-for="provider in Object.values(providerList) as any[]"
-          :key="provider.providerType"
-          class="provider-item"
-        >
+        <div v-for="provider in providerList" :key="provider.providerType" class="provider-item">
           <FormButton v-if="provider.providerSettings.master" :animation="false" color="secondary">
             {{ lang('settings_listsync_master') }}
           </FormButton>
@@ -308,7 +304,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, reactive, ref } from 'vue';
+import { computed, reactive, ref, shallowRef } from 'vue';
 import * as sync from '../../../utils/syncHandler';
 import { getStatusText } from '../../../utils/general';
 import { createRequest } from '../../utils/reactive';
@@ -333,15 +329,13 @@ defineProps({
   },
 });
 
-const mode = 'mirror';
-
 const wikiUrl = 'https://github.com/MALSync/MALSync/wiki/List-Sync';
 
-const providerList = ref(null as any);
+const providerList = shallowRef<ReturnType<typeof sync.getListProvider>>([]);
 const syncing = ref(false);
 const totalItems = ref(0);
 
-const parameters = ref({
+const parameters = ref<{ type: 'anime' | 'manga' }>({
   type: 'anime',
 });
 
@@ -396,19 +390,12 @@ const syncRequest = createRequest(parameters, async params => {
     animeoshi: listProvider.animeoshi,
   });
 
-  const listOptions = await sync.retriveLists(providerList.value, params.value.type, sync.getList);
+  const listOptions = await sync.retrieveLists(providerList.value, params.value.type, sync.getList);
 
   const list = [] as any[];
   const missing = [] as any[];
 
-  sync.generateSync(
-    listOptions.master as any,
-    listOptions.slaves,
-    mode,
-    listOptions.typeArray,
-    list,
-    missing,
-  );
+  sync.generateSync(listOptions.master, listOptions.slaves, listOptions.typeArray, list, missing);
 
   // @ts-expect-error --works
   // eslint-disable-next-line es-x/no-object-groupby
