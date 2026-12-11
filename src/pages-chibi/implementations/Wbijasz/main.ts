@@ -40,6 +40,14 @@ export const Wbijasz: PageInterface = {
     getEpisode($c) {
       return $c.url().urlPart(6).number().run();
     },
+    uiInjection($c) {
+      return $c
+        .querySelector('span.text-sm.font-bold.text-white.truncate')
+        .ifNotReturn()
+        .parent()
+        .uiAfter()
+        .run();
+    },
   },
   overview: {
     isOverviewPage($c) {

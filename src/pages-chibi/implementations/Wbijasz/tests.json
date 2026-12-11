@@ -11,7 +11,7 @@
         "overviewUrl": "https://wbijasz.pl/series/jujutsu-kaisen",
         "episode": 1,
         "nextEpUrl": "https://wbijasz.pl/series/jujutsu-kaisen/watch/2",
-        "uiSelector": false
+        "uiSelector": true
       }
     },
     {
@@ -23,7 +23,19 @@
         "overviewUrl": "https://wbijasz.pl/series/jujutsu-kaisen",
         "episode": 2,
         "nextEpUrl": "https://wbijasz.pl/series/jujutsu-kaisen/watch/3",
-        "uiSelector": false
+        "uiSelector": true
+      }
+    },
+    {
+      "url": "https://wbijasz.pl/series/yasei-no-last-boss-ga-arawareta-2nd-season/watch/1",
+      "expected": {
+        "sync": true,
+        "title": "Yasei no Last Boss ga Arawareta! 2nd Season",
+        "identifier": "yasei-no-last-boss-ga-arawareta-2nd-season",
+        "episode": 1,
+        "overviewUrl": "https://wbijasz.pl/series/yasei-no-last-boss-ga-arawareta-2nd-season",
+        "nextEpUrl": "https://wbijasz.pl/series/yasei-no-last-boss-ga-arawareta-2nd-season/watch/2",
+        "uiSelector": true
       }
     },
     {
