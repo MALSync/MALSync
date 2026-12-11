@@ -21,7 +21,12 @@ export const Wbijasz: PageInterface = {
         .run();
     },
     getTitle($c) {
-      return $c.querySelector('span.text-sm.font-bold.text-white.truncate').ifNotReturn().text().trim().run();
+      return $c
+        .querySelector('span.text-sm.font-bold.text-white.truncate')
+        .ifNotReturn()
+        .text()
+        .trim()
+        .run();
     },
     getIdentifier($c) {
       return $c.url().urlPart(4).run();
