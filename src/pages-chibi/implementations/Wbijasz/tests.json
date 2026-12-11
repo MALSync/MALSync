@@ -1,0 +1,50 @@
+{
+  "title": "Wbijasz",
+  "url": "https://wbijasz.pl",
+  "testCases": [
+    {
+      "url": "https://wbijasz.pl/series/jujutsu-kaisen/watch/1",
+      "expected": {
+        "sync": true,
+        "title": "Jujutsu Kaisen",
+        "identifier": "jujutsu-kaisen",
+        "overviewUrl": "https://wbijasz.pl/series/jujutsu-kaisen",
+        "episode": 1,
+        "nextEpUrl": "https://wbijasz.pl/series/jujutsu-kaisen/watch/2",
+        "uiSelector": false
+      }
+    },
+    {
+      "url": "https://wbijasz.pl/series/jujutsu-kaisen/watch/2",
+      "expected": {
+        "sync": true,
+        "title": "Jujutsu Kaisen",
+        "identifier": "jujutsu-kaisen",
+        "overviewUrl": "https://wbijasz.pl/series/jujutsu-kaisen",
+        "episode": 2,
+        "nextEpUrl": "https://wbijasz.pl/series/jujutsu-kaisen/watch/3",
+        "uiSelector": false
+      }
+    },
+    {
+      "url": "https://wbijasz.pl/series/jujutsu-kaisen",
+      "expected": {
+        "sync": false,
+        "title": "Jujutsu Kaisen",
+        "identifier": "jujutsu-kaisen",
+        "image": "https://wbijasz.pl/assets/anime/jujutsu-kaisen/covers/cover_0.webp",
+        "uiSelector": true,
+        "epList": {
+          "1": "https://wbijasz.pl/series/jujutsu-kaisen/watch/1",
+          "2": "https://wbijasz.pl/series/jujutsu-kaisen/watch/2",
+          "3": "https://wbijasz.pl/series/jujutsu-kaisen/watch/3",
+          "4": "https://wbijasz.pl/series/jujutsu-kaisen/watch/4",
+          "5": "https://wbijasz.pl/series/jujutsu-kaisen/watch/5",
+          "6": "https://wbijasz.pl/series/jujutsu-kaisen/watch/6",
+          "7": "https://wbijasz.pl/series/jujutsu-kaisen/watch/7",
+          "8": "https://wbijasz.pl/series/jujutsu-kaisen/watch/8"
+        }
+      }
+    }
+  ]
+}

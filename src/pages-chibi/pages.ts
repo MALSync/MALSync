@@ -131,6 +131,7 @@ import { FindAnime } from './implementations/FindAnime/main';
 import { UAni } from './implementations/UAni/main';
 import { AniTube } from './implementations/AniTube/main';
 import { Otakudesu } from './implementations/Otakudesu/main';
+import { Wbijasz } from './implementations/Wbijasz/main';
 
 export const pages: { [key: string]: PageInterface } = {
   animeav1,
@@ -264,4 +265,5 @@ export const pages: { [key: string]: PageInterface } = {
   UAni,
   AniTube,
   Otakudesu,
+  Wbijasz,
 };
