@@ -10,6 +10,10 @@ import {
 } from '../api/messageInterface';
 import { databaseRequest } from './database';
 import { sendNotification } from './notifications';
+import { AniListRateLimiter, isAniListRequest } from '../api/request/anilistRateLimit';
+import { KeepAlive } from './keepAlive';
+
+const aniListRequests = new AniListRateLimiter();
 
 export function initMessageHandler() {
   chrome.runtime.onMessage.addListener((message: sendMessageI, sender, sendResponse) => {
@@ -174,6 +178,38 @@ export function xhrAction(
 
   if (environment === 'testing') {
     (options.headers as [string, string][]).push(['X-MALSYNC-TEST', JSON.stringify(message)]);
+  }
+
+  if (isAniListRequest(url)) {
+    const alive = new KeepAlive();
+    alive.start();
+    aniListRequests
+      .request(
+        async () => {
+          const response = await fetch(url, { ...options, signal: AbortSignal.timeout(30000) });
+          const rateLimitHeaders: Record<string, string> = {};
+          response.headers.forEach((value, key) => {
+            if (key === 'retry-after' || key.startsWith('x-ratelimit-')) {
+              rateLimitHeaders[key] = value;
+            }
+          });
+          return {
+            finalUrl: response.url,
+            responseText: await response.text(),
+            status: response.status,
+            rateLimitHeaders,
+          };
+        },
+        active => {
+          api.storage.set('rateLimit', active);
+        },
+      )
+      .then(sendResponse)
+      .catch(err => {
+        sendResponse({ finalUrl: '', responseText: err.message, status: 0 });
+      })
+      .finally(() => alive.stop());
+    return true;
   }
 
   fetch(url, options)

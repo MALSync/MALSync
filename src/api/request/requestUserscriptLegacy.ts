@@ -1,6 +1,9 @@
 import { requestInterface } from './requestInterface';
 import { xhrResponseI } from '../messageInterface';
 import { defaultImg } from '../../background/notifications';
+import { AniListRateLimiter, isAniListRequest } from './anilistRateLimit';
+
+const aniListRequests = new AniListRateLimiter();
 
 declare let GM_xmlhttpRequest: any;
 declare let GM_notification: (details: {
@@ -13,6 +16,16 @@ declare let GM_notification: (details: {
 
 export const requestUserscriptLegacy: requestInterface = {
   async xhr(method, url, retry = 0): Promise<any> {
+    if (retry === 0 && isAniListRequest(typeof url === 'string' ? url : url.url)) {
+      const response = await aniListRequests.request(
+        () => requestUserscriptLegacy.xhr(method, url, -1),
+        active => {
+          api.storage.set('rateLimit', active);
+        },
+      );
+      if (response.status === 429) throw new Error('AniList rate limit: please try again later.');
+      return response;
+    }
     return new Promise((resolve, reject) => {
       const request = {
         method,
@@ -20,11 +33,15 @@ export const requestUserscriptLegacy: requestInterface = {
         synchronous: false,
         headers: {},
         data: null,
+        timeout: retry === -1 ? 30000 : 0,
+        onerror: () => reject(new Error('Network request failed')),
+        ontimeout: () => reject(new Error('Network request timed out')),
         onload(response) {
-          console.log(response);
-          if (response.status === 429) {
-            if (retry > 3 || utils.rateLimitExclude.test(response.finalUrl))
-              throw 'Rate limit Timeout';
+          if (response.status === 429 && retry !== -1) {
+            if (retry > 3 || utils.rateLimitExclude.test(response.finalUrl)) {
+              reject(new Error('Rate limit Timeout'));
+              return;
+            }
             con.error('RATE LIMIT');
             api.storage.set('rateLimit', true);
             setTimeout(() => {
@@ -37,7 +54,15 @@ export const requestUserscriptLegacy: requestInterface = {
             finalUrl: response.finalUrl,
             responseText: response.responseText,
             status: response.status,
+            rateLimitHeaders: {},
           };
+          (response.responseHeaders ?? '').split(/\r?\n/).forEach(line => {
+            const separator = line.indexOf(':');
+            const key = line.slice(0, separator).trim().toLowerCase();
+            if (separator > 0 && (key === 'retry-after' || key.startsWith('x-ratelimit-'))) {
+              responseObj.rateLimitHeaders![key] = line.slice(separator + 1).trim();
+            }
+          });
           resolve(responseObj);
         },
       };

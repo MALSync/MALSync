@@ -7,6 +7,7 @@ export interface xhrResponseI {
   finalUrl: string;
   responseText: string;
   status: number;
+  rateLimitHeaders?: Record<string, string>;
 }
 
 export interface videoTime {
