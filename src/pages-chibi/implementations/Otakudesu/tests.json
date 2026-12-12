@@ -1,0 +1,57 @@
+{
+  "title": "Otakudesu",
+  "url": "https://otakudesu.blog",
+  "testCases": [
+    {
+      "url": "https://otakudesu.blog/episode/knh-s3-episode-1-sub-indo/",
+      "expected": {
+        "sync": true,
+        "title": "Kusuriya no Hitorigoto Season 3",
+        "identifier": "kusuriya-hitorigoto-s3-sub-indo",
+        "overviewUrl": "https://otakudesu.blog/anime/kusuriya-hitorigoto-s3-sub-indo/",
+        "episode": 1,
+        "nextEpUrl": "https://otakudesu.blog/episode/knh-s3-episode-2-sub-indo/",
+        "uiSelector": false
+      }
+    },
+    {
+      "url": "https://otakudesu.blog/anime/kusuriya-hitorigoto-s3-sub-indo/",
+      "expected": {
+        "sync": false,
+        "title": "Kusuriya no Hitorigoto Season 3",
+        "identifier": "kusuriya-hitorigoto-s3-sub-indo",
+        "image": "https://otakudesu.blog/wp-content/uploads/2026/10/160277-1.jpg",
+        "uiSelector": true,
+        "epList": {
+          "1": "https://otakudesu.blog/episode/knh-s3-episode-1-sub-indo/",
+          "2": "https://otakudesu.blog/episode/knh-s3-episode-2-sub-indo/"
+        }
+      }
+    },
+    {
+      "url": "https://otakudesu.blog/episode/yusen-s2-episode-12-sub-indo/",
+      "expected": {
+        "sync": true,
+        "title": "Youjo Senki Season 2",
+        "identifier": "youjo-senki-s2-sub-indo",
+        "overviewUrl": "https://otakudesu.blog/anime/youjo-senki-s2-sub-indo/",
+        "episode": 12,
+        "uiSelector": false
+      }
+    },
+    {
+      "url": "https://otakudesu.blog/anime/youjo-senki-s2-sub-indo/",
+      "expected": {
+        "sync": false,
+        "title": "Youjo Senki Season 2",
+        "identifier": "youjo-senki-s2-sub-indo",
+        "image": "https://otakudesu.blog/wp-content/uploads/2026/11/Youjo-Senki-Season-2-Sub-Indo.jpg",
+        "uiSelector": true,
+        "epList": {
+          "1": "https://otakudesu.blog/episode/yusen-s2-episode-1-sub-indo/",
+          "12": "https://otakudesu.blog/episode/yusen-s2-episode-12-sub-indo/"
+        }
+      }
+    }
+  ]
+}
