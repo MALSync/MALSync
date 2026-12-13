@@ -4,12 +4,12 @@ import { PageInterface } from '../../pageInterface';
 export const Comix: PageInterface = {
   name: 'Comix',
   type: 'manga',
-  domain: 'https://comix.to',
+  domain: 'https://comix.li',
   languages: ['English'],
   urls: {
     match: ['*://comix.to/*', '*://comix.li/*', '*://comix.st/*', '*://comix.ws/*'],
   },
-  search: 'https://comix.to/browse?q={searchtermPlus}&sort=relevance%3Adesc',
+  search: 'https://comix.li/browse?q={searchtermPlus}&sort=relevance%3Adesc',
   sync: {
     isSyncPage($c) {
       return getJsonData($c).get('page').equals('chapter').run();
