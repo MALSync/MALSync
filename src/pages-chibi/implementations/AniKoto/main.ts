@@ -66,7 +66,15 @@ export const anikoto: PageInterface = {
   lifecycle: {
     setup: $c =>
       $c
-        .setGlobalVariable(FRONTEND_KEY, $c.url().urlPart(2).contains('kotoplay').run())
+        .setGlobalVariable(
+          FRONTEND_KEY,
+          $c
+            .or(
+              $c.url().urlPart(2).contains('kotoplay').run(),
+              $c.url().urlPart(2).contains('aniyan').run(),
+            )
+            .run(),
+        )
         .if(isKotoplay($c), kotoplay.lifecycle.setup($c), anikotoSite.lifecycle.setup($c))
         .run(),
     ready: $c => route($c, kotoplay.lifecycle.ready($c), anikotoSite.lifecycle.ready($c)),

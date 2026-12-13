@@ -2,13 +2,13 @@ import { PageInterface } from '../../pageInterface';
 
 export const kotoplay: PageInterface = {
   name: 'AniKoto',
-  domain: 'https://kotoplay.to',
+  domain: 'https://aniyan.to',
   languages: ['English'],
   type: 'anime',
   urls: {
-    match: ['*://*.kotoplay.to/*'],
+    match: ['*://*.kotoplay.to/*', '*://*.aniyan.to/*'],
   },
-  search: 'https://kotoplay.to/search?keyword={searchtermPlus}',
+  search: 'https://aniyan.to/search?keyword={searchtermPlus}',
   sync: {
     isSyncPage($c) {
       return $c
@@ -16,7 +16,7 @@ export const kotoplay: PageInterface = {
         .run();
     },
     getTitle($c) {
-      return $c.querySelector('h1.at-wtitle').getBaseText().trim().run();
+      return $c.querySelector('#series-title').text().trim().run();
     },
     getIdentifier($c) {
       return $c.url().urlPart(4).run();
@@ -28,10 +28,10 @@ export const kotoplay: PageInterface = {
       return $c.url().urlPart(5).number().run();
     },
     getImage($c) {
-      return $c.querySelector('img.d-poster').getAttribute('src').ifNotReturn().run();
+      return $c.querySelector('img#series-poster').getAttribute('src').ifNotReturn().run();
     },
     uiInjection($c) {
-      return $c.querySelector('.at-whead').uiAfter().run();
+      return $c.querySelector('#series-copy .series-head').uiAfter().run();
     },
     nextEpUrl($c) {
       return $c
@@ -40,7 +40,9 @@ export const kotoplay: PageInterface = {
             .url()
             .urlPart(5)
             .number()
-            .lessThan($c.querySelector('#at-eppanel .ph-count').text().number().run())
+            .lessThan(
+              $c.querySelector('#episode-count').text().replaceRegex('[^0-9]', '').number().run(),
+            )
             .run(),
           $c
             .url()
@@ -56,7 +58,7 @@ export const kotoplay: PageInterface = {
     },
     getMalUrl($c) {
       return $c
-        .querySelector('a.at-chip[href*="myanimelist.net/anime/"]')
+        .querySelector('#watch-series a[href*="myanimelist.net/anime/"]')
         .ifNotReturn()
         .getAttribute('href')
         .ifNotReturn()
@@ -86,10 +88,13 @@ export const kotoplay: PageInterface = {
         .waitUntilTrue(
           $c
             .and(
-              $c.querySelector('h1.at-wtitle').boolean().run(),
+              $c.querySelector('#series-title').text().trim().boolean().run(),
               $c
-                .querySelector('.at-whead')
-                .getAttribute('data-slug')
+                .querySelector('#series-page-link')
+                .getAttribute('href')
+                .ifNotReturn()
+                .urlAbsolute()
+                .urlPart(4)
                 .equals($c.url().urlPart(4).run())
                 .run(),
             )
