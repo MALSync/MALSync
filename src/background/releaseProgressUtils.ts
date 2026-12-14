@@ -307,7 +307,7 @@ export async function notificationCheck(el, cProgress, nProgress, type) {
     ) {
       return;
     }
-    if (el && nProgress && nProgress) {
+    if (el && nProgress && cProgress) {
       if (
         cProgress.lastEp &&
         typeof cProgress.lastEp.total !== 'undefined' &&
