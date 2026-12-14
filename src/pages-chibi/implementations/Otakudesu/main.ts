@@ -2,17 +2,17 @@ import { PageInterface } from '../../pageInterface';
 
 export const Otakudesu: PageInterface = {
   name: 'Otakudesu',
-  domain: 'https://otakudesu.blog',
+  domain: 'https://otakudesu.show',
   languages: ['Indonesian'],
   type: 'anime',
   urls: {
-    match: ['*://*.otakudesu.blog/*'],
+    match: ['*://*.otakudesu.show/*', '*://*.otakudesu.blog/*'],
     player: {
-      desustream: ['*://*.desustream.net/*'],
+      desustream: ['*://*.desustream.net/*', '*://*.desustream.com/*'],
       odvidhide: ['*://*.odvidhide.com/*'],
     },
   },
-  search: 'https://otakudesu.blog/?s={searchtermPlus}&post_type=anime',
+  search: 'https://otakudesu.show/?s={searchtermPlus}&post_type=anime',
   sync: {
     isSyncPage($c) {
       return $c
@@ -25,31 +25,12 @@ export const Otakudesu: PageInterface = {
     },
     getTitle($c) {
       return $c
-        .coalesce(
-          $c
-            .fn(
-              $c
-                .querySelector('.alert a[href*="/anime/"] b')
-                .ifNotReturn()
-                .text()
-                .trim()
-                .ifNotReturn()
-                .run(),
-            )
-            .run(),
-          $c
-            .fn(
-              $c
-                .querySelector('h1.posttl')
-                .ifNotReturn()
-                .text()
-                .replaceRegex('\\s+Episode\\s+\\d+.*$', '')
-                .replaceRegex('\\s*(Subtitle Indonesia|Sub Indo).*$', '')
-                .trim()
-                .run(),
-            )
-            .run(),
-        )
+        .querySelector('h1.posttl')
+        .ifNotReturn()
+        .text()
+        .replaceRegex('\\s+Episode\\s+\\d+.*$', '')
+        .replaceRegex('\\s*(Subtitle Indonesia|Sub Indo).*$', '')
+        .trim()
         .run();
     },
     getIdentifier($c) {
