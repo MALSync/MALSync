@@ -133,6 +133,9 @@
     ]
   },
   "0.13.0": {
+    "Anime365": [
+      "*://smotret-anime.co/*"
+    ],
     "Hdrezka": [
       "*://hdrezka-home.tv/animation/*",
       "*://rezka.ag/animation/*",
@@ -143,6 +146,8 @@
       "*://*.voiranime.cx/*"
     ],
     "iframe": [
+      "*://smotret-anime.co/translations/embed/*",
+      "*://smotret=anime.ru/translations/embed/*",
       "*://susanexpectcare.com/e/*",
       "*://caseyseemavoid.com/e/*",
       "*://loritrainingstate.com/e/*",
