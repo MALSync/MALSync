@@ -111,12 +111,12 @@ async function mangapark() {
 }
 
 async function comix() {
-  const response = await fetch('https://mycomix.info');
+  const response = await fetch('https://comix.name');
   const body = await response.text();
 
   const $ = cheerio.load(body);
 
-  const urls = $('.domain-grid a[href*="//comix"]')
+  const urls = $('[aria-labelledby="domains-title"] a[href]')
     .map((i, el) => new URL($(el).attr('href')))
     .get();
 
