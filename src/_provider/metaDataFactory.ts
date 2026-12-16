@@ -9,7 +9,7 @@ import { MetaOverview as SimklMeta } from './Simkl/metaOverview';
 import { MetaOverview as ShikiMeta } from './Shikimori/metaOverview';
 import { MetaOverview as OshiMeta } from './AnimeOshi/metaOverview';
 
-export function getOverview(url, type, syncMode = '') {
+export function getOverview(url: string, type: 'anime' | 'manga' | undefined, syncMode = '') {
   if (!syncMode) {
     syncMode = helper.getSyncMode(type);
   }

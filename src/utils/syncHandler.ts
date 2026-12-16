@@ -13,27 +13,26 @@ import { UserList as SimklList } from '../_provider/Simkl/list';
 import { UserList as ShikiList } from '../_provider/Shikimori/list';
 import { UserList as BakaList } from '../_provider/MangaBaka/list';
 import { UserList as OshiList } from '../_provider/AnimeOshi/list';
-import { getSyncMode } from '../_provider/helper';
-import { listElement } from '../_provider/listAbstract';
+import { getSyncMode, type SyncTypes } from '../_provider/helper';
+import type { ListAbstract, listElement } from '../_provider/listAbstract';
 import { status } from '../_provider/definitions';
 
 export function generateSync(
-  masterList: object,
-  slaveLists: object[],
-  mode,
-  typeArray,
+  masterList: listElement[] | false | null,
+  slaveLists: listElement[][],
+  typeArray: string[],
   list,
   missing,
 ) {
-  mapToArray(masterList, list, true);
+  if (masterList) mapToArray(masterList, list, true);
 
   for (const i in slaveLists) {
     mapToArray(slaveLists[i], list, false);
   }
 
   for (const i in list) {
-    changeCheck(list[i], mode);
-    missingCheck(list[i], missing, typeArray, mode);
+    changeCheck(list[i]);
+    missingCheck(list[i], missing, typeArray);
   }
 }
 
@@ -49,9 +48,9 @@ export function getType(url) {
   throw 'Type not found';
 }
 
-export function mapToArray(provierList, resultList, masterM = false) {
-  for (let i = 0; i < provierList.length; i++) {
-    const el = provierList[i];
+export function mapToArray(providerList, resultList, masterM = false) {
+  for (let i = 0; i < providerList.length; i++) {
+    const el = providerList[i];
     let temp = resultList[el.malId];
     if (typeof temp === 'undefined') {
       temp = {
@@ -83,7 +82,7 @@ export function shouldCheckRewatchCount(item) {
   return ['MAL', 'ANILIST', 'KITSU', 'SHIKI', 'MANGABAKA'].includes(getType(item.url));
 }
 
-export function changeCheck(item, mode) {
+export function changeCheck(item) {
   if (item.master && item.master.uid) {
     const checkDates = shouldCheckDates(item.master);
     const checkRewatchCount = shouldCheckRewatchCount(item.master);
@@ -139,7 +138,7 @@ export function changeCheck(item, mode) {
   }
 }
 
-export function missingCheck(item, missing, types, mode) {
+export function missingCheck(item, missing, types) {
   if (item.master && item.master.uid) {
     const tempTypes: any[] = [];
     tempTypes.push(getType(item.master.url));
@@ -275,29 +274,37 @@ export function syncItem(slave, pageType) {
   }
 }
 
-// retrive lists
-export async function retriveLists(
-  providerList: {
-    providerType: string;
-    providerSettings: any;
-    listProvider: any;
-  }[],
-  type,
-  getListF,
-) {
-  const typeArray: any = [];
+type ListProvider = new (status: number, type: 'anime' | 'manga') => ListAbstract;
+
+type ProviderSettings = {
+  text: string;
+  list: listElement[] | null;
+  master: boolean;
+};
+
+type ListSyncProvider = Exclude<SyncTypes, 'MALAPI'>;
+
+export async function retrieveLists(
+  providerList: ReturnType<typeof getListProvider>,
+  type: 'anime' | 'manga',
+  getListF: (listProvider: ListProvider, type: 'anime' | 'manga') => Promise<listElement[]>,
+): Promise<{
+  master: listElement[] | false | null;
+  slaves: listElement[][];
+  typeArray: ListSyncProvider[];
+}> {
+  const typeArray: ListSyncProvider[] = [];
 
   const tempMode = getSyncMode(type);
   const masterMode = tempMode === 'MALAPI' ? 'MAL' : tempMode;
 
-  const listP: any = [];
+  const listP: Promise<void>[] = [];
 
   providerList.forEach(pi => {
     pi.providerSettings.text = api.storage.lang('Loading');
-    // @ts-ignore
     listP.push(
       getListF(pi.listProvider, type)
-        .then((list: any) => {
+        .then(list => {
           pi.providerSettings.list = list;
           pi.providerSettings.text = api.storage.lang('settings_listsync_provider_done');
           if (masterMode === pi.providerType) pi.providerSettings.master = true;
@@ -311,13 +318,15 @@ export async function retriveLists(
 
   await Promise.all(listP);
 
-  let master = false;
-  const slaves: any = [];
+  let master: listElement[] | false | null = false;
+  const slaves: listElement[][] = [];
 
-  providerList.forEach(function (pi) {
-    if (pi.providerSettings.master) {
-      master = pi.providerSettings.list;
-    } else if (pi.providerSettings.list !== null) slaves.push(pi.providerSettings.list);
+  providerList.forEach(({ providerSettings }) => {
+    if (providerSettings.master) {
+      master = providerSettings.list;
+    } else if (providerSettings.list !== null) {
+      slaves.push(providerSettings.list);
+    }
   });
 
   return {
@@ -327,7 +336,13 @@ export async function retriveLists(
   };
 }
 
-export function getListProvider(providerSettingList) {
+export function getListProvider(
+  providerSettingList: Record<Lowercase<ListSyncProvider>, ProviderSettings>,
+): {
+  providerType: ListSyncProvider;
+  providerSettings: ProviderSettings;
+  listProvider: ListProvider;
+}[] {
   return [
     {
       providerType: 'MAL',
@@ -367,18 +382,13 @@ export function getListProvider(providerSettingList) {
   ];
 }
 
-export function getList(Prov, type) {
-  const listProvider = new Prov(7, type);
+export function getList(Provider: ListProvider, type: 'anime' | 'manga') {
+  const listProvider = new Provider(7, type);
 
-  return listProvider
-    .getCompleteList()
-    .then(list => {
-      return list;
-    })
-    .catch(e => {
-      con.m(listProvider.name).error(e);
-      throw listProvider.errorMessage(e);
-    });
+  return listProvider.getCompleteList().catch(e => {
+    con.m(listProvider.name).error(e);
+    throw listProvider.errorMessage(e);
+  });
 }
 
 export const background = {
@@ -427,8 +437,7 @@ export const background = {
     con.error('Background list Sync not allowed');
     return [];
 
-    async function syncLists(type) {
-      const mode = 'mirror';
+    async function syncLists(type: 'anime' | 'manga') {
       const list = {};
       const missing = [];
 
@@ -470,16 +479,9 @@ export const background = {
         },
       });
 
-      const listOptions: any = await retriveLists(providerList, type, getList);
+      const listOptions = await retrieveLists(providerList, type, getList);
 
-      generateSync(
-        listOptions.master,
-        listOptions.slaves,
-        mode,
-        listOptions.typeArray,
-        list,
-        missing,
-      );
+      generateSync(listOptions.master, listOptions.slaves, listOptions.typeArray, list, missing);
       con.log('Start syncing', list, missing);
       await syncList(list, missing);
     }

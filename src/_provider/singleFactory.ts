@@ -25,7 +25,7 @@ export const singleClasses: { [key in SyncTypes]: new (url: string) => SingleAbs
   ANIMEOSHI: OshiSingle,
 };
 
-export function getSingle(url: string) {
+export function getSingle(url: string): SingleAbstract {
   if (/^local:\/\//i.test(url)) {
     return new LocalSingle(url);
   }
@@ -44,7 +44,7 @@ export function getSingle(url: string) {
 
 export async function getRulesCacheKey(
   url: string,
-): Promise<{ rulesCacheKey: string | number; singleObj? }> {
+): Promise<{ rulesCacheKey: string | number; singleObj?: SingleAbstract }> {
   const cacheObj = new Cache(`rulesCacheKey/${url}`, 7 * 24 * 60 * 60 * 1000);
 
   if (await cacheObj.hasValue()) {

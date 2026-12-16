@@ -1,4 +1,4 @@
-import { requestInterface } from './requestInterface';
+import type { RequestInterface } from './requestInterface';
 import { xhrResponseI } from '../messageInterface';
 import { defaultImg } from '../../background/notifications';
 
@@ -11,16 +11,21 @@ declare let GM_notification: (details: {
   onclick: () => void;
 }) => void;
 
-export const requestUserscriptLegacy: requestInterface = {
-  async xhr(method, url, retry = 0): Promise<any> {
-    return new Promise((resolve, reject) => {
+export const requestUserscriptLegacy: RequestInterface = {
+  async xhr(method, url, retry = 0) {
+    return new Promise(resolve => {
+      const {
+        url: requestUrl,
+        headers = {},
+        data,
+      } = typeof url === 'string' ? { url, data: null } : url;
       const request = {
         method,
-        url,
+        url: encodeURI(requestUrl),
         synchronous: false,
-        headers: {},
-        data: null,
-        onload(response) {
+        headers,
+        data,
+        onload(response: xhrResponseI) {
           console.log(response);
           if (response.status === 429) {
             if (retry > 3 || utils.rateLimitExclude.test(response.finalUrl))
@@ -41,20 +46,12 @@ export const requestUserscriptLegacy: requestInterface = {
           resolve(responseObj);
         },
       };
-      if (typeof url === 'object') {
-        request.url = url.url;
-        request.headers = url.headers;
-        request.data = url.data;
-      }
 
-      request.url = encodeURI(request.url as string);
       if (
         utils.isDomainMatching(request.url, 'malsync.moe') ||
         utils.isDomainMatching(request.url, 'simkl.com')
       ) {
-        // @ts-ignore
         request.headers.version = api.storage.version();
-        // @ts-ignore
         request.headers.type = 'userscript';
       }
       GM_xmlhttpRequest(request);
@@ -71,7 +68,7 @@ export const requestUserscriptLegacy: requestInterface = {
       },
     });
   },
-  database(call, param) {
+  database() {
     return Promise.resolve(undefined);
   },
 };
