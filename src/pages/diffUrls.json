@@ -148,6 +148,7 @@
     "iframe": [
       "*://smotret-anime.co/translations/embed/*",
       "*://smotret=anime.ru/translations/embed/*",
+      "*://*.mxdrop.st/e/*",
       "*://susanexpectcare.com/e/*",
       "*://caseyseemavoid.com/e/*",
       "*://loritrainingstate.com/e/*",
