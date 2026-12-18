@@ -16,7 +16,7 @@ export function translateList(aniStatus, malStatus: null | number = null) {
     COMPLETED: status.Completed,
     DROPPED: status.Dropped,
     PAUSED: status.Onhold,
-    REPEATING: status.Watching,
+    REPEATING: status.Rewatching,
   };
   if (malStatus !== null) {
     return Object.keys(list).find(key => list[key] === malStatus);

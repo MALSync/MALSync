@@ -139,7 +139,9 @@ export class UserList extends ListAbstract {
             score: el.list_status.score,
             watchedEp: el.list_status.num_episodes_watched,
             totalEp: el.node.num_episodes,
-            status: parseInt(helper.animeStatus[el.list_status.status]),
+            status: el.list_status.is_rewatching
+              ? definitions.status.Rewatching
+              : parseInt(helper.animeStatus[el.list_status.status]),
             startDate: helper.getRoundedDate(el.list_status.start_date),
             finishDate: helper.getRoundedDate(el.list_status.finish_date),
             rewatchCount: el.list_status.num_times_rewatched,
@@ -164,7 +166,9 @@ export class UserList extends ListAbstract {
             readVol: el.list_status.num_volumes_read,
             totalEp: el.node.num_chapters,
             totalVol: el.node.num_volumes,
-            status: parseInt(helper.mangaStatus[el.list_status.status]),
+            status: el.list_status.is_rereading
+              ? definitions.status.Rewatching
+              : parseInt(helper.mangaStatus[el.list_status.status]),
             startDate: helper.getRoundedDate(el.list_status.start_date),
             finishDate: helper.getRoundedDate(el.list_status.finish_date),
             rewatchCount: el.list_status.num_times_reread,
