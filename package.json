@@ -129,7 +129,7 @@
     "jquery": "^3.7.1",
     "marked": "^18.2.0",
     "node-fetch": "^3.3.2",
-    "overlayscrollbars": "^2.2.1",
+    "overlayscrollbars": "^2.17.1",
     "overlayscrollbars-vue": "^0.5.7",
     "popper-max-size-modifier": "^0.2.0",
     "semver": "^7.7.4",
