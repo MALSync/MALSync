@@ -101,9 +101,18 @@
       <Description :height="500">
         <Section v-for="(item, index) in listDiff" :key="index" spacer="half">
           <Card class="listDiff">
-            <Header spacer="half">
-              {{ item.master.title }}
-            </Header>
+            <div class="ignore-row">
+              <Header spacer="half">
+                {{ item.master.title }}
+              </Header>
+              <FormButton
+                padding="mini"
+                color="secondary"
+                @click="ignoreEntry(item.master.type, item.master.malId, item.master.title)"
+              >
+                Ignore
+              </FormButton>
+            </div>
             <div class="listDiff-inner">
               <FormButton :animation="false">
                 {{ index }}
@@ -248,9 +257,24 @@
             spacer="half"
           >
             <Card class="missing">
-              <Header spacer="half">
-                {{ missing_title[0].title }}
-              </Header>
+              <div class="ignore-row">
+                <Header spacer="half">
+                  {{ missing_title[0].title }}
+                </Header>
+                <FormButton
+                  padding="mini"
+                  color="secondary"
+                  @click="
+                    ignoreEntry(
+                      missing_title[0].type,
+                      missing_title[0].malId,
+                      missing_title[0].title,
+                    )
+                  "
+                >
+                  Ignore
+                </FormButton>
+              </div>
               <div class="missing-item">
                 <FormButton :animation="false">
                   <div>
@@ -304,6 +328,19 @@
         </Grid>
       </Description>
     </Section>
+    <Section v-if="ignoredForCurrentType.length" spacer="half">
+      <Header spacer="half">Ignored in List Sync ({{ ignoredForCurrentType.length }})</Header>
+      <Card>
+        <div v-for="entry in ignoredForCurrentType" :key="entry.key" class="ignored-item">
+          <span>
+            {{ entry.title }} <small>({{ entry.malId }})</small>
+          </span>
+          <FormButton padding="mini" color="secondary" @click="unignoreEntry(entry.key)">
+            Unignore
+          </FormButton>
+        </div>
+      </Card>
+    </Section>
   </div>
 </template>
 
@@ -340,6 +377,14 @@ const wikiUrl = 'https://github.com/MALSync/MALSync/wiki/List-Sync';
 const providerList = ref(null as any);
 const syncing = ref(false);
 const totalItems = ref(0);
+const ignoredEntries = ref<sync.IgnoredSyncEntry[]>([]);
+async function loadIgnoredEntries() {
+  ignoredEntries.value = await sync.ignore.getAll();
+}
+const ignoredForCurrentType = computed(() =>
+  ignoredEntries.value.filter(e => e.type === parameters.value.type),
+);
+loadIgnoredEntries();
 
 const parameters = ref({
   type: 'anime',
@@ -401,6 +446,9 @@ const syncRequest = createRequest(parameters, async params => {
   const list = [] as any[];
   const missing = [] as any[];
 
+  const ignoredKeys = await sync.ignore.getKeySet();
+  await loadIgnoredEntries();
+
   sync.generateSync(
     listOptions.master as any,
     listOptions.slaves,
@@ -408,6 +456,7 @@ const syncRequest = createRequest(parameters, async params => {
     listOptions.typeArray,
     list,
     missing,
+    ignoredKeys,
   );
 
   // @ts-expect-error --works
@@ -453,6 +502,26 @@ function startSync() {
   sync.syncList(syncRequest.data!.list, syncRequest.data!.missing);
 }
 
+async function ignoreEntry(type: 'anime' | 'manga', malId: number, title: string) {
+  ignoredEntries.value = await sync.ignore.add({ type, malId, title });
+  if (syncRequest.data) {
+    if (syncRequest.data.list[malId]) {
+      syncRequest.data.list[malId].diff = false;
+    }
+    syncRequest.data.missing = syncRequest.data.missing.filter(
+      el => !(el.type === type && Number(el.malId) === Number(malId)),
+    );
+    syncRequest.data.missingGroupBy = syncRequest.data.missingGroupBy.filter(
+      group => !(group[0].type === type && Number(group[0].malId) === Number(malId)),
+    );
+  }
+}
+
+async function unignoreEntry(key: string) {
+  ignoredEntries.value = await sync.ignore.remove(key);
+  syncRequest.execute();
+}
+
 function isExtension() {
   return api.type === 'webextension';
 }
@@ -492,6 +561,22 @@ updateBackgroundSyncState();
 
 .list-sync {
   margin: @spacer-half 0;
+}
+
+.ignore-row,
+.ignored-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ignored-item {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--cl-backdrop);
+  &:last-child {
+    border-bottom: none;
+  }
 }
 
 .provider {

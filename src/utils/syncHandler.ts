@@ -24,6 +24,7 @@ export function generateSync(
   typeArray,
   list,
   missing,
+  ignoredKeys: Set<string> = new Set(),
 ) {
   mapToArray(masterList, list, true);
 
@@ -32,6 +33,11 @@ export function generateSync(
   }
 
   for (const i in list) {
+    const itemType = list[i].master?.type || list[i].slaves?.[0]?.type;
+    if (itemType && ignoredKeys.has(ignore.makeKey(itemType, i))) {
+      list[i].diff = false;
+      continue;
+    }
     changeCheck(list[i], mode);
     missingCheck(list[i], missing, typeArray, mode);
   }
@@ -471,7 +477,8 @@ export const background = {
       });
 
       const listOptions: any = await retriveLists(providerList, type, getList);
-
+      const ignoredKeys = await ignore.getKeySet();
+      
       generateSync(
         listOptions.master,
         listOptions.slaves,
@@ -483,6 +490,50 @@ export const background = {
       con.log('Start syncing', list, missing);
       await syncList(list, missing);
     }
+  },
+};
+
+export interface IgnoredSyncEntry {
+  key: string; // e.g. "anime:51009"
+  type: 'anime' | 'manga';
+  malId: number;
+  title: string;
+}
+
+const IGNORE_STORAGE_KEY = 'listSyncIgnore';
+
+export const ignore = {
+  makeKey(type: string, malId: number | string) {
+    return `${type}:${malId}`;
+  },
+  async getAll(): Promise<IgnoredSyncEntry[]> {
+    const data = await api.storage.get(IGNORE_STORAGE_KEY);
+    return Array.isArray(data) ? data : [];
+  },
+  async getKeySet(): Promise<Set<string>> {
+    const entries = await ignore.getAll();
+    return new Set(entries.map(e => e.key));
+  },
+  async add(entry: { type: 'anime' | 'manga'; malId: number | string; title?: string }) {
+    const malId = Number(entry.malId);
+    if (!malId || Number.isNaN(malId)) return ignore.getAll();
+    const key = ignore.makeKey(entry.type, malId);
+    const entries = await ignore.getAll();
+    if (!entries.some(e => e.key === key)) {
+      entries.push({
+        key,
+        type: entry.type,
+        malId,
+        title: entry.title || `${entry.type} #${malId}`,
+      });
+      await api.storage.set(IGNORE_STORAGE_KEY, entries);
+    }
+    return entries;
+  },
+  async remove(key: string) {
+    const entries = (await ignore.getAll()).filter(e => e.key !== key);
+    await api.storage.set(IGNORE_STORAGE_KEY, entries);
+    return entries;
   },
 };
 
