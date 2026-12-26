@@ -520,6 +520,7 @@ module.exports = {
       '*://caseyseemavoid.com/e/*',
       '*://loritrainingstate.com/e/*',
       '*://allisonargueworker.com/e/*',
+      '*://brittanytotalunder.com/e/*',
       // auto-voe-replace-dont-remove
     ],
   },
