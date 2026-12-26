@@ -237,7 +237,7 @@ export default {
     let num = 0;
     input.split('').forEach(ch => {
       if (map[ch] !== undefined) {
-        num = map[ch];
+        num = num * 10 + map[ch];
       } else if (units[ch] !== undefined) {
         section += (num || 1) * units[ch];
         num = 0;

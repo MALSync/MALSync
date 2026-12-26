@@ -233,6 +233,16 @@ describe('String Functions', () => {
       expect(generateAndExecute(code).run()).to.equal(12345);
     });
 
+    it('should converts Japanese numeral written digit by digit', () => {
+      const code = $c.string('一〇五').JPtoNumeral().run();
+      expect(generateAndExecute(code).run()).to.equal(105);
+    });
+
+    it('should keep trailing zeros of a numeral written digit by digit', () => {
+      const code = $c.string('二〇').JPtoNumeral().run();
+      expect(generateAndExecute(code).run()).to.equal(20);
+    });
+
     it('should throw error for no match', () => {
       const code = $c.string('第五十四話').JPtoNumeral().run();
       expect(generateAndExecute(code).run()).to.equal(null);
