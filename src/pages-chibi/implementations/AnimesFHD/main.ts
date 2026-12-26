@@ -3,14 +3,20 @@ import { PageInterface } from '../../pageInterface';
 
 export const AnimesFHD: PageInterface = {
   name: 'AnimesFHD',
-  domain: 'https://animesfhd.net',
+  domain: ['https://animesfhd.org', 'https://animesfhd.net'],
   languages: ['Portuguese'],
   type: 'anime',
   urls: {
     // PlayerSingleton tracks the top-level video without iframe patterns.
-    match: ['*://animesfhd.net/*', '*://www.animesfhd.net/*', '*://animesfhd.pages.dev/*'],
+    match: [
+      '*://animesfhd.org/*',
+      '*://www.animesfhd.org/*',
+      '*://animesfhd.net/*',
+      '*://www.animesfhd.net/*',
+      '*://animesfhd.pages.dev/*',
+    ],
   },
-  search: 'https://animesfhd.net/animes?q={searchtermRaw}',
+  search: 'https://animesfhd.org/animes?q={searchtermRaw}',
   sync: {
     isSyncPage($c) {
       return $c
@@ -18,13 +24,14 @@ export const AnimesFHD: PageInterface = {
         .run();
     },
     getTitle($c) {
-      // The document title keeps the season ("X — 2ª temporada — Episódio 1 | AnimesFHD"),
+      // The document title keeps the season ("Assistir X — 2ª temporada — Episódio 1 | AnimesFHD"),
       // #episode-meta and #breadcrumb lose it once the site hydrates.
       return cleanTitle(
         $c
           .title()
           .replaceRegex('\\s*\\|\\s*AnimesFHD\\s*$', '')
-          .replaceRegex('\\s+[—–-]\\s+Epis[oó]dio\\s.*$', ''),
+          .replaceRegex('\\s+[—–-]\\s+Epis[oó]dio\\s.*$', '')
+          .replaceRegex('^\\s*Assistir\\s+', ''),
       );
     },
     getIdentifier($c) {

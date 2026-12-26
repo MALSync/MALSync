@@ -1,46 +1,46 @@
 {
   "title": "AnimesFHD",
-  "url": "https://animesfhd.net",
+  "url": "https://animesfhd.org",
   "testCases": [
     {
-      "url": "https://animesfhd.net/episod/58832",
+      "url": "https://animesfhd.org/episod/58832",
       "expected": {
         "sync": true,
         "title": "Machikado Mazoku Season 2",
         "identifier": "1237539949472249",
         "episode": 1,
         "image": "https://image.tmdb.org/t/p/original/f2kPB5s14Sa9Cdv4AwO4ifYZjEg.jpg",
-        "overviewUrl": "https://animesfhd.net/serie/1237539949472249",
-        "nextEpUrl": "https://animesfhd.net/episod/58833",
+        "overviewUrl": "https://animesfhd.org/serie/1237539949472249",
+        "nextEpUrl": "https://animesfhd.org/episod/58833",
         "uiSelector": false
       }
     },
     {
-      "url": "https://animesfhd.net/serie/1237539949472249",
+      "url": "https://animesfhd.org/serie/1237539949472249",
       "expected": {
         "sync": false,
         "title": "Machikado Mazoku Season 2",
         "identifier": "1237539949472249",
-        "image": "https://image.tmdb.org/t/p/original/jTzpBCrmWfqOdF3XoanFfpwKYZU.jpg",
+        "image": "https://image.tmdb.org/t/p/original/RBxbDXlykmJxrxbcjhpTRwUElA.jpg",
         "uiSelector": true,
         "epList": {
-          "1": "https://animesfhd.net/episod/58832",
-          "2": "https://animesfhd.net/episod/58833"
+          "1": "https://animesfhd.org/episod/58832",
+          "2": "https://animesfhd.org/episod/58833"
         }
       }
     },
     {
-      "url": "https://animesfhd.net/serie/3917929175109737",
+      "url": "https://animesfhd.org/serie/3917929175109737",
       "expected": {
         "sync": false,
         "title": "Nisekoi",
         "identifier": "3917929175109737",
-        "image": "https://image.tmdb.org/t/p/original/vYfnw5eRLrne4ZLDaRdHgvGyys7.jpg",
+        "image": "https://image.tmdb.org/t/p/original/r5U76KbTY38YihfflptUPLvoCOm.jpg",
         "uiSelector": true
       }
     },
     {
-      "url": "https://animesfhd.net/serie/3006846410426130",
+      "url": "https://animesfhd.org/serie/3006846410426130",
       "expected": {
         "sync": false,
         "title": "Magical Explorer",
@@ -50,27 +50,28 @@
       }
     },
     {
-      "url": "https://animesfhd.net/episod/26778",
+      "url": "https://animesfhd.org/episod/26778",
       "expected": {
         "sync": true,
         "title": "[Oshi no Ko]",
         "identifier": "872679688167735",
         "episode": 1,
-        "nextEpUrl": "https://animesfhd.net/episod/26779",
+        "nextEpUrl": "https://animesfhd.org/episod/26779",
         "image": "https://image.tmdb.org/t/p/original/i5fomjeApYRfsKKx4CA1PmXQzoE.jpg",
-        "overviewUrl": "https://animesfhd.net/serie/872679688167735",
+        "overviewUrl": "https://animesfhd.org/serie/872679688167735",
         "uiSelector": false
       }
     },
     {
-      "url": "https://animesfhd.net/episod/116613",
+      "url": "https://animesfhd.org/episod/116613",
       "expected": {
         "sync": true,
         "title": "Tougen Anki Season 2",
         "identifier": "582742132808354",
         "episode": 4,
         "image": "https://image.tmdb.org/t/p/original/xoy8dMojQh1NfDi95IhNSvtLWQ9.jpg",
-        "overviewUrl": "https://animesfhd.net/serie/582742132808354",
+        "overviewUrl": "https://animesfhd.org/serie/582742132808354",
+        "nextEpUrl": "https://animesfhd.org/episod/117262",
         "uiSelector": false
       }
     }
