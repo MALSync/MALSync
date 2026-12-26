@@ -188,6 +188,32 @@ describe('Sync Handling', function() {
       expect(item.slaves[0].diff).to.deep.equal(diff1);
       expect(item.slaves[1].diff).to.deep.equal(diff2);
     });
+
+    it('Master Complete with unknown totals', function() {
+      const item = helper.getMasterSlave();
+      item.master.type = 'manga';
+      item.master.status = 2;
+      item.master.watchedEp = 24;
+      item.master.readVol = 6;
+      item.slaves.forEach(slave => {
+        slave.type = 'manga';
+        slave.watchedEp = 15;
+        slave.readVol = 4;
+      });
+      item.slaves[0].totalEp = 0;
+      item.slaves[0].totalVol = 0;
+      item.slaves[1].totalEp = null;
+      item.slaves[1].totalVol = null;
+      const diff = {
+        status: 2,
+        watchedEp: 24,
+        readVol: 6,
+      };
+      sync.changeCheck(item, mode);
+      expect(item.diff).to.equal(true);
+      expect(item.slaves[0].diff).to.deep.equal(diff);
+      expect(item.slaves[1].diff).to.deep.equal(diff);
+    });
   });
 
   describe('missingCheck', function() {
