@@ -35,7 +35,9 @@ export class AarClient {
   constructor(
     private apiKey: string,
     private fetcher: typeof fetch = fetch,
-  ) {}
+  ) {
+    this.fetcher = fetcher.bind(globalThis);
+  }
 
   async search(query: string, type: AarMediaType, signal?: AbortSignal): Promise<AarResult[]> {
     const question = query.trim();

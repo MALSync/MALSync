@@ -18,6 +18,15 @@ describe('Optional AAR discovery', function () {
     return { instance, requests };
   }
 
+  it('preserves the global receiver required by browser fetch', async function () {
+    const fetcher = async function (this: unknown) {
+      assert.equal(this, globalThis);
+      return { ok: true, status: 200, json: async () => ({ results: [anime] }) } as Response;
+    };
+    const instance = new AarClient('test-only-key', fetcher as typeof fetch);
+    assert.equal((await instance.search('story', 'anime')).length, 1);
+  });
+
   it('makes no network calls during construction', function () {
     const { requests } = client({});
     assert.equal(requests.length, 0);
