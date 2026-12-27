@@ -1,6 +1,7 @@
 <template>
   <div :class="{ stopLoading: !metaRequest.loading }">
     <Header :spacer="true">{{ lang('minimalApp_Recommendations') }}</Header>
+    <AarDiscovery :seed-url="malUrl" />
     <Card
       v-if="
         metaRequest.loading ||
@@ -111,6 +112,7 @@
 
 <script lang="ts" setup>
 import { ref, computed, watch, PropType, inject } from 'vue';
+import AarDiscovery from '../aar-discovery.vue';
 import { createRequest } from '../../utils/reactive';
 import Header from '../header.vue';
 import { recommendationsMeta } from './overview-recommendations-meta';

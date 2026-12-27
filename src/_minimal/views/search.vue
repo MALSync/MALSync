@@ -1,5 +1,6 @@
 <template>
   <div class="search">
+    <AarDiscovery :type="type" />
     <Section v-if="!listRequest.error" class="controls">
       <FormSwitch
         v-model="type"
@@ -47,6 +48,7 @@
 
 <script lang="ts" setup>
 import { PropType, ref, watch } from 'vue';
+import AarDiscovery from '../components/aar-discovery.vue';
 import { useRoute, useRouter } from 'vue-router';
 import { setTypeContext } from '../utils/state';
 import { createRequest } from '../utils/reactive';
