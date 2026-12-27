@@ -148,6 +148,31 @@ describe('Optional AAR discovery', function () {
     await assert.rejects(instance.search('story', 'anime'), /unexpected response/);
   });
 
+  it('paces from response completion, including a slow response body', async function () {
+    let completed = 0;
+    let secondStarted = 0;
+    let calls = 0;
+    const instance = new AarClient('test-only-key', (async () => {
+      calls += 1;
+      if (calls === 2) secondStarted = Date.now();
+      return {
+        ok: true,
+        status: 200,
+        json: async () => {
+          if (calls === 1)
+            await new Promise<void>(resolve => {
+              setTimeout(resolve, 150);
+            });
+          completed = calls === 1 ? Date.now() : completed;
+          return { results: [] };
+        },
+      } as Response;
+    }) as typeof fetch);
+    await instance.search('first', 'anime');
+    await instance.search('second', 'anime');
+    assert.ok(secondStarted - completed >= 1000);
+  });
+
   it('does not send a pre-cancelled request', async function () {
     const source = new AbortController();
     source.abort();

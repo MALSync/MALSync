@@ -144,7 +144,6 @@ export class AarClient {
           setTimeout(resolve, delay);
         });
       if (controller.signal.aborted) throw new Error('AAR request cancelled or timed out.');
-      this.lastRequestAt = Date.now();
       const response = await this.fetcher(`https://api.aarecords.tech/v2${path}`, {
         method: body ? 'POST' : 'GET',
         headers: { 'Content-Type': 'application/json', 'x-api-key': key },
@@ -172,6 +171,7 @@ export class AarClient {
         throw new Error('Could not connect to AAR. Check your connection.');
       throw error;
     } finally {
+      this.lastRequestAt = Date.now();
       clearTimeout(timeout);
       signal?.removeEventListener('abort', cancel);
     }
