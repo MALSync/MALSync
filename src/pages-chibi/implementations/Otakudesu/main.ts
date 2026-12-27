@@ -2,17 +2,17 @@ import { PageInterface } from '../../pageInterface';
 
 export const Otakudesu: PageInterface = {
   name: 'Otakudesu',
-  domain: 'https://otakudesu.show',
+  domain: 'https://otakudesu.host',
   languages: ['Indonesian'],
   type: 'anime',
   urls: {
-    match: ['*://*.otakudesu.show/*', '*://*.otakudesu.blog/*'],
+    match: ['*://*.otakudesu.host/*', '*://*.otakudesu.show/*', '*://*.otakudesu.blog/*'],
     player: {
       desustream: ['*://*.desustream.net/*', '*://*.desustream.com/*'],
       odvidhide: ['*://*.odvidhide.com/*'],
     },
   },
-  search: 'https://otakudesu.show/?s={searchtermPlus}&post_type=anime',
+  search: 'https://otakudesu.host/?s={searchtermPlus}&post_type=anime',
   sync: {
     isSyncPage($c) {
       return $c
