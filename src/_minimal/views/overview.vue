@@ -90,6 +90,11 @@
         :loading="totalLoading || singleRequest.loading"
         :type="props.type"
       />
+      <OverviewLocalSync
+        v-if="showLocalSync"
+        :single="singleRequest.data as SingleAbstract"
+        :type="props.type"
+      />
     </Section>
     <template v-if="breakpoint === 'desktop' || (!totalLoading && !singleRequest.loading)">
       <HR />
@@ -174,6 +179,7 @@ import StateDot from '../components/state-dot.vue';
 import Description from '../components/description.vue';
 import TextScroller from '../components/text-scroller.vue';
 import OverviewUpdateUi from '../components/overview/overview-update-ui.vue';
+import OverviewLocalSync from '../components/overview/overview-local-sync.vue';
 import OverviewStreaming from '../components/overview/overview-streaming.vue';
 import OverviewCharacters from '../components/overview/overview-characters.vue';
 import OverviewReviews from '../components/overview/overview-reviews.vue';
@@ -187,6 +193,7 @@ import { getSingle } from '../../_provider/singleFactory';
 import MediaLink from '../components/media-link.vue';
 
 import { SingleAbstract } from '../../_provider/singleAbstract';
+import { getActiveOnlineTracker } from '../../_provider/Local/migrate';
 import ErrorMeta from '../components/error/error-meta.vue';
 import PillDark from '../components/pill-dark.vue';
 
@@ -285,6 +292,15 @@ const cleanDescription = computed(() => {
 const totalLoading = computed(() => {
   if (!metaRequest.loading) return false;
   return metaRequest.loading || singleRequest.loading;
+});
+
+const showLocalSync = computed(() => {
+  return Boolean(
+    !singleRequest.loading &&
+    singleRequest.data &&
+    singleRequest.data.shortName === 'Local' &&
+    getActiveOnlineTracker(props.type),
+  );
 });
 </script>
 

@@ -1769,6 +1769,90 @@
         "message": "Below Information",
         "description": "Position of the quicklinks below the information section"
     },
+    "overview_LocalSync_Button": {
+        "message": "Sync to $tracker$",
+        "description": "Button and modal title on a local overview entry to migrate it to the active online tracker",
+        "placeholders": {
+            "tracker": {
+                "content": "$1",
+                "example": "AniList"
+            }
+        }
+    },
+    "overview_LocalSync_AuthRequired": {
+        "message": "Please sign in to $tracker$ before syncing this local entry.",
+        "description": "Message shown when the active online tracker is not authenticated",
+        "placeholders": {
+            "tracker": {
+                "content": "$1",
+                "example": "AniList"
+            }
+        }
+    },
+    "overview_LocalSync_Retry": {
+        "message": "Retry",
+        "description": "Button to retry authentication or loading in the local sync modal"
+    },
+    "overview_LocalSync_SearchMinChars": {
+        "message": "Enter at least 3 characters to search MyAnimeList.",
+        "description": "Validation hint when searching MyAnimeList with fewer than 3 characters"
+    },
+    "overview_LocalSync_SiteMatch": {
+        "message": "Site mapping match",
+        "description": "Badge shown on search results matched from a local site mapping"
+    },
+    "overview_LocalSync_OnList": {
+        "message": "On your list",
+        "description": "Badge shown when a tracker entry is already on the user's list"
+    },
+    "overview_LocalSync_NotOnList": {
+        "message": "Not on your list",
+        "description": "Label shown when the selected tracker entry is not yet on the user's list"
+    },
+    "overview_LocalSync_LocalColumn": {
+        "message": "Local",
+        "description": "Column header for local entry progress in the comparison view"
+    },
+    "overview_LocalSync_ConflictTitle": {
+        "message": "This entry is already on your list",
+        "description": "Heading for conflict resolution options when migrating to an existing tracker entry"
+    },
+    "overview_LocalSync_StrategyOverwriteTitle": {
+        "message": "Overwrite tracker",
+        "description": "Title for the overwrite conflict resolution strategy"
+    },
+    "overview_LocalSync_StrategyOverwriteDesc": {
+        "message": "Replace status, progress, and score on your tracker with your local values.",
+        "description": "Description for the overwrite conflict resolution strategy"
+    },
+    "overview_LocalSync_StrategyKeepHigherTitle": {
+        "message": "Keep higher progress",
+        "description": "Title for the keep higher progress conflict resolution strategy"
+    },
+    "overview_LocalSync_StrategyKeepHigherDesc": {
+        "message": "Keep the higher episode or chapter and volume while preserving non-empty status and score.",
+        "description": "Description for the keep higher progress conflict resolution strategy"
+    },
+    "overview_LocalSync_StrategyLinkOnlyTitle": {
+        "message": "Link only",
+        "description": "Title for the link-only conflict resolution strategy"
+    },
+    "overview_LocalSync_StrategyLinkOnlyDesc": {
+        "message": "Keep your tracker list unchanged and only update the site mapping.",
+        "description": "Description for the link-only conflict resolution strategy"
+    },
+    "overview_LocalSync_DeleteLocal": {
+        "message": "Delete local entry after sync",
+        "description": "Checkbox label to remove the local entry after syncing to the tracker"
+    },
+    "overview_LocalSync_DeleteLocalHint": {
+        "message": "Only deleted after the tracker sync succeeds.",
+        "description": "Helper text explaining that local deletion only happens after a successful sync"
+    },
+    "overview_LocalSync_ConfirmLink": {
+        "message": "Link Entry",
+        "description": "Primary confirm button label when link-only strategy is selected"
+    },
     "locale": {
         "message": "en",
         "description": "Current locale"
