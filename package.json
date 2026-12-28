@@ -66,7 +66,7 @@
     "typescript-eslint": "^8.71.1",
     "vue-eslint-parser": "10.4.2",
     "vue-loader": "^17.4.2",
-    "web-ext": "^10.8.0",
+    "web-ext": "^10.10.0",
     "webpack": "^5.112.2",
     "webpack-cli": "^7.3.3"
   },
@@ -132,7 +132,7 @@
     "overlayscrollbars": "^2.2.1",
     "overlayscrollbars-vue": "^0.5.7",
     "popper-max-size-modifier": "^0.2.0",
-    "semver": "^7.7.4",
+    "semver": "^7.8.6",
     "string-similarity": "^4.0.4",
     "vue": "^3.5.47",
     "vue-dompurify-html": "^5.3.0",
