@@ -9,6 +9,8 @@
 
 Makes it possible to use your MyAnimeList/Anilist/Kitsu/Simkl/Shikimori/MangaBaka anime/mangalist as a centralized bookmarks system for all supported pages.
 
+Optional [AAR discovery](docs/aar-discovery.md) adds description-based search and similar-title recommendations in miniMAL using your own API key.
+
 #### **Supported Pages** <a id="anchor-link"></a>
 
 <!--pages-->
