@@ -94,7 +94,8 @@ export function changeCheck(item, mode) {
         slave.diff.score = item.master.score;
       }
       if (slave.watchedEp !== item.master.watchedEp) {
-        if (item.master.status === status.Completed) {
+        // The total is 0 or null when the provider does not know it
+        if (item.master.status === status.Completed && slave.totalEp) {
           if (slave.watchedEp !== slave.totalEp) {
             item.diff = true;
             slave.diff.watchedEp = slave.totalEp;
@@ -105,7 +106,7 @@ export function changeCheck(item, mode) {
         }
       }
       if (item.master.type === 'manga' && slave.readVol !== item.master.readVol) {
-        if (item.master.status === status.Completed) {
+        if (item.master.status === status.Completed && slave.totalVol) {
           if (slave.readVol !== slave.totalVol) {
             item.diff = true;
             slave.diff.readVol = slave.totalVol;
