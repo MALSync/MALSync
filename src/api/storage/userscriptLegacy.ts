@@ -1,20 +1,20 @@
-import { storageInterface } from './storageInterface';
+import type { StorageInterface } from './storageInterface';
 
-declare let GM_setValue: any;
-declare let GM_getValue: any;
-declare let GM_deleteValue: any;
-declare let GM_addStyle: any;
-declare let GM_getResourceText: any;
+declare let GM_setValue: (key: string, value: unknown) => void;
+declare let GM_getValue: (key: string) => unknown;
+declare let GM_deleteValue: (key: string) => void;
+declare let GM_addStyle: (css: string) => void;
+declare let GM_getResourceText: (resource: string) => string;
 declare let GM_info: any;
-declare let GM_listValues: any;
-declare let i18n: string[];
+declare let GM_listValues: () => string[];
+declare let i18n: Record<string, string>;
 
-export const userscriptLegacy: storageInterface = {
-  async set(key: string, value: string): Promise<void> {
+export const userscriptLegacy: StorageInterface = {
+  async set(key: string, value: unknown): Promise<void> {
     GM_setValue(key, value);
   },
 
-  async get(key: string): Promise<string | undefined> {
+  async get(key: string): Promise<unknown> {
     const value = GM_getValue(key);
     return value;
   },
@@ -23,15 +23,15 @@ export const userscriptLegacy: storageInterface = {
     GM_deleteValue(key);
   },
 
-  async list(): Promise<any[]> {
-    const reverseArray: any = {};
+  async list(): Promise<Record<string, number>> {
+    const reverseArray: Record<string, number> = {};
     j.$.each(GM_listValues(), function (index, cache) {
       reverseArray[cache] = index;
     });
     return reverseArray;
   },
 
-  async addStyle(css) {
+  async addStyle(css: string): Promise<void> {
     GM_addStyle(css);
   },
 
@@ -69,18 +69,17 @@ export const userscriptLegacy: storageInterface = {
     );
   },
 
-  injectjsResource(res, head) {
+  injectJsResource(res, head) {
     const s = document.createElement('script');
     s.text = GM_getResourceText(res);
     s.onload = function () {
-      // @ts-ignore
-      this.remove();
+      s.remove();
     };
     head.get(0).appendChild(s);
   },
 
   addProxyScriptToTag(tag, name) {
-    // @ts-ignore
+    // @ts-expect-error -- webpack defines proxyScripts
     const ps: { [key: string]: string } = proxyScripts;
     if (!ps[name]) throw new Error(`Proxy script ${name} not found`);
     tag.textContent = ps[name];
@@ -101,13 +100,12 @@ export const userscriptLegacy: storageInterface = {
           }
         }`;
     s.onload = function () {
-      // @ts-ignore
-      this.remove();
+      s.remove();
     };
     head.get(0).appendChild(s);
   },
 
-  storageOnChanged(cb) {
+  storageOnChanged() {
     // not supported
   },
 };

@@ -26,6 +26,20 @@
         "webextension",
         "webextensions",
         "webstore",
-        "youtube"
+        "youtube",
+        "anilist",
+        "kitsu",
+        "myanimelist",
+        "malapi",
+        "malid",
+        "simkl",
+        "shiki",
+        "shikimori",
+        "hidive",
+        "rewatch",
+        "colour",
+        "listsync",
+        "Okanime",
+        "hachi"
     ]
 }

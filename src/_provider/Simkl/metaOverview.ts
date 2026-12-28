@@ -2,7 +2,7 @@ import { MetaOverviewAbstract } from '../metaOverviewAbstract';
 import { NotFoundError, UrlNotSupportedError } from '../Errors';
 import { buildProviderUrl, urlToSlug } from '../../utils/slugs';
 import * as helper from './helper';
-import { dateFromTimezoneToTimezone, getWeektime } from '../../utils/time';
+import { dateFromTimezoneToTimezone, getWeekTime } from '../../utils/time';
 import { IntlDuration } from '../../utils/IntlWrapper';
 
 export class MetaOverview extends MetaOverviewAbstract {
@@ -58,7 +58,7 @@ export class MetaOverview extends MetaOverviewAbstract {
   }
 
   private async getData() {
-    let de;
+    let de: Record<string, number>;
     if (Number.isNaN(this.malId)) {
       de = { simkl: this.simklId };
     } else {
@@ -148,7 +148,7 @@ export class MetaOverview extends MetaOverviewAbstract {
     if (data.airs && data.airs.day && data.airs.time) {
       let body: any = [{ text: `${data.airs.day} at ${data.airs.time}` }];
 
-      const weekDate = getWeektime(data.airs.day, data.airs.time);
+      const weekDate = getWeekTime(data.airs.day, data.airs.time);
       if (weekDate) {
         const broadcastDate = dateFromTimezoneToTimezone(
           weekDate,

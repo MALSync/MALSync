@@ -1,7 +1,7 @@
 import { sendMessageI, responseMessageI } from '../messageInterface';
-import { requestInterface } from './requestInterface';
+import type { RequestInterface } from './requestInterface';
 
-export const requestApi: requestInterface = {
+export const requestApi: RequestInterface = {
   async xhr(method, url) {
     if (typeof requestApi.sendMessage !== 'undefined') {
       return requestApi.sendMessage({ name: 'xhr', method, url }).then(xhr => {

@@ -1,6 +1,5 @@
 import { Cache } from '../utils/Cache';
 import type { listElement } from '../_provider/listAbstract';
-import { xhrResponseI } from '../api/messageInterface';
 
 export type ProgressLanguageType = 'sub' | 'dub';
 
@@ -57,24 +56,29 @@ export async function predictionXhrGET(
   return JSON.parse(response.responseText);
 }
 
-export async function predictionXhrPOST(type: string, malDATA: listElement[] | null) {
-  if (malDATA === null) return [];
-  if (malDATA.length <= 0) return [];
-  const ids = [...malDATA.map(el => el.apiCacheKey)];
-  const returnArray: xhrResponseI[] = [];
+interface PredictionResponse {
+  malid: listElement['apiCacheKey'];
+  data: ProgressItem[];
+}
+
+export async function predictionXhrPOST(type: string, malData: listElement[] | null) {
+  if (malData === null) return [];
+  if (malData.length <= 0) return [];
+  const ids = [...malData.map(el => el.apiCacheKey)];
+  const returnArray: PredictionResponse[][] = [];
   while (ids.length) {
     const tempArray = ids.splice(0, 50);
-    const Request = {
+    const request = {
       url: `https://api.malsync.moe/nc/mal/${type}/POST/pr`,
       data: JSON.stringify({ malids: tempArray }),
       headers: { 'Content-Type': 'application/json' },
     };
     await utils.wait(5000);
-    const response = await api.request.xhr('POST', Request);
+    const response = await api.request.xhr('POST', request);
     returnArray.push(JSON.parse(response.responseText));
   }
 
-  return returnArray.reduce((acc: xhrResponseI[], val) => acc.concat(val), []);
+  return returnArray.reduce((acc: PredictionResponse[], val) => acc.concat(val), []);
 }
 
 export async function single(
@@ -87,7 +91,7 @@ export async function single(
     single: any;
     xhr?: object;
   },
-  type,
+  type: string,
   mode = 'default',
   logger = con.m('release'),
 ) {
@@ -206,7 +210,7 @@ export function progressIsOld(releaseItem: releaseItemInterface) {
   return true;
 }
 
-export function getProgress(res, mode, type) {
+export function getProgress(res, mode: string, type: string) {
   const config: {
     mainId?: string;
     fallbackPrediction?: string;
