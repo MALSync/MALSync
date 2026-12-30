@@ -1,0 +1,19 @@
+{
+  "title": "PrimeVideo",
+  "url": "https://www.primevideo.com",
+  "testCases": [
+    {
+      "url": "https://www.primevideo.com/detail/0GPEJESSVRLZ855BH5HB0AP3SF",
+      "expected": {
+        "sync": true,
+        "title": "One Piece",
+        "identifier": "0GPEJESSVRLZ855BH5HB0AP3SF",
+        "uiSelector": true,
+        "overviewUrl": "https://www.primevideo.com/detail/0GPEJESSVRLZ855BH5HB0AP3SF",
+        "image": "https://m.media-amazon.com/images/S/pv-target-images/efe5e2b83b8cc2590c58ffc227ef98e9f01df9f848416dd566694feb0dbded33.jpg",
+        "episode": 1,
+        "season": 1
+      }
+    }
+  ]
+}
