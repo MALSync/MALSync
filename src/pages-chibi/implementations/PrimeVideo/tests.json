@@ -14,6 +14,19 @@
         "episode": 1,
         "season": 1
       }
+    },
+    {
+      "url": "https://www.primevideo.com/detail/0U0JSI2GQ3UQKB96TGA03BE6QS?ref_=atv_dp_season_select_s2",
+      "expected": {
+        "sync": true,
+        "title": "Reincarnated as a Sword",
+        "identifier": "0U0JSI2GQ3UQKB96TGA03BE6QS",
+        "uiSelector": true,
+        "overviewUrl": "https://www.primevideo.com/detail/0U0JSI2GQ3UQKB96TGA03BE6QS",
+        "image": "https://m.media-amazon.com/images/S/pv-target-images/5881afe6d8cd8e0be7f8ecb23198311366c7608a4e86984421b1b3dcd47c1064.jpg",
+        "episode": 1,
+        "season": 2
+      }
     }
   ]
 }
