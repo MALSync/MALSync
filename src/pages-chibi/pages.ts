@@ -122,6 +122,7 @@ import { FlixMomo } from './implementations/FlixMomo/main';
 import { NaszeAnime } from './implementations/NaszeAnime/main';
 import { Netflix } from './implementations/Netflix/main';
 import { Chikari } from './implementations/Chikari/main';
+import { ReverendInsanity } from './implementations/ReverendInsanity/main';
 import { MistScans } from './implementations/MistScans/main';
 import { AnimesFHD } from './implementations/AnimesFHD/main';
 import { AnimeSaturn } from './implementations/AnimeSaturn/main';
@@ -255,6 +256,7 @@ export const pages: { [key: string]: PageInterface } = {
   NaszeAnime,
   Netflix,
   Chikari,
+  ReverendInsanity,
   MistScans,
   AnimesFHD,
   AnimeSaturn,
