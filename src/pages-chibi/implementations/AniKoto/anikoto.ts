@@ -6,14 +6,7 @@ export const anikoto: PageInterface = {
   languages: ['English'],
   type: 'anime',
   urls: {
-    match: [
-      '*://*.anikoto.cz/*',
-      '*://*.anikototv.to/*',
-      '*://*.anikoto.me/*',
-      '*://*.anikoto.net/*',
-      '*://*.anikototv.se/*',
-      '*://*.anikototv.bz/*',
-    ],
+    match: ['*://*.anikoto.cz/*', '*://*.anikototv.to/*', '*://*.anikoto.me/*', '*://*.anikoto.net/*', '*://*.anikototv.se/*', '*://*.anikototv.bz/*', '*://*.anikoto.moe/*', '*://*.anikoto.nz/*', '*://*.anikoto.tv/*'],
   },
   search: 'https://anikoto.cz/filter?keyword={searchtermPlus}',
   sync: {
