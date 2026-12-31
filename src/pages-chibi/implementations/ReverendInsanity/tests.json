@@ -1,0 +1,31 @@
+{
+  "title": "Reverend Insanity",
+  "url": "https://reverend-insanity-ivory.vercel.app",
+  "testCases": [
+    {
+      "url": "https://reverend-insanity-ivory.vercel.app/read/2",
+      "expected": {
+        "sync": true,
+        "title": "Reverend Insanity",
+        "identifier": "reverend-insanity",
+        "overviewUrl": "https://reverend-insanity-ivory.vercel.app/",
+        "nextEpUrl": "https://reverend-insanity-ivory.vercel.app/read/3",
+        "episode": 2,
+        "uiSelector": false
+      }
+    },
+    {
+      "url": "https://reverend-insanity-ivory.vercel.app/",
+      "expected": {
+        "sync": false,
+        "title": "Reverend Insanity",
+        "identifier": "reverend-insanity",
+        "image": "https://reverend-insanity-ivory.vercel.app/opengraph-image.png",
+        "uiSelector": true,
+        "epList": {
+          "2": "https://reverend-insanity-ivory.vercel.app/read/2"
+        }
+      }
+    }
+  ]
+}
