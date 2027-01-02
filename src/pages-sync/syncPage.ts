@@ -365,11 +365,33 @@ export class SyncPage {
           await this.startSyncHandling(state, malUrl);
         } else {
           logger.log('Nothing to Sync');
+          this.nothingToSyncMessage(state, malUrl);
         }
       }
 
       this.imageFallback(state);
     }
+  }
+
+  // Without a message a list entry that is already ahead looks like broken tracking
+  protected nothingToSyncMessage(state, malUrl) {
+    if (!state.episode) return;
+    const provider = providerTemplates(this.page.type, malUrl).shortName;
+    const listEpisode = this.singleObj.getEpisode();
+    let message = '';
+
+    if (this.singleObj.getStatus() === status.Completed) {
+      // Episode 1 asks to start rewatching instead
+      if (state.episode === 1) return;
+      message = api.storage.lang('syncPage_flashm_nothing_completed', [provider]);
+    } else if (listEpisode >= state.episode) {
+      message = api.storage.lang(`syncPage_flashm_nothing_${this.page.type}`, [
+        provider,
+        String(listEpisode),
+      ]);
+    }
+
+    if (message) utils.flashm(message, { hoverInfo: true, type: 'update' });
   }
 
   protected async startSyncHandling(state, malUrl) {
