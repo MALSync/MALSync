@@ -12,6 +12,8 @@ export type domainType = {
   player?: boolean;
 };
 
+type scriptConfigType = chrome.scripting.RegisteredContentScript & { js: string[] };
+
 export async function initCustomDomain() {
   updateListener();
   await registerScripts();
@@ -62,18 +64,49 @@ async function registerScripts() {
     return;
   }
 
-  await chrome.scripting.unregisterContentScripts();
-  if (domains) {
-    await Promise.all(domains.map(registerScript));
-  }
+  await updateScripts(domains || []);
   await chrome.storage.session?.set({ customDomainScripts: state }).catch(() => {});
 
   const scripts = await chrome.scripting.getRegisteredContentScripts();
   logger.log(scripts);
 }
 
-async function registerScript(domainConfig: domainType) {
-  if (domainConfig.page === 'hostpermission') return;
+// Only touches scripts that changed. Pages opened while a script is unregistered stay without MAL-Sync until they are reloaded
+async function updateScripts(domains: domainType[]) {
+  const wanted = new Map<string, scriptConfigType>();
+  domains.forEach(domain => {
+    const config = getScriptConfig(domain);
+    // Domains can be shared by multiple pages, the first one is used
+    if (config && !wanted.has(config.id)) wanted.set(config.id, config);
+  });
+
+  const registered = await chrome.scripting.getRegisteredContentScripts();
+  const outdated = registered
+    .filter(script => {
+      const config = wanted.get(script.id);
+      return !config || scriptKey(config) !== scriptKey(script);
+    })
+    .map(script => script.id);
+  if (outdated.length) await chrome.scripting.unregisterContentScripts({ ids: outdated });
+
+  const active = new Set(registered.map(script => script.id).filter(id => !outdated.includes(id)));
+  await Promise.all(
+    [...wanted.values()].filter(config => !active.has(config.id)).map(registerScript),
+  );
+}
+
+function scriptKey(script: chrome.scripting.RegisteredContentScript) {
+  return JSON.stringify([
+    script.js,
+    script.matches,
+    Boolean(script.allFrames),
+    script.runAt,
+    script.world || 'ISOLATED',
+  ]);
+}
+
+function getScriptConfig(domainConfig: domainType): scriptConfigType | undefined {
+  if (domainConfig.page === 'hostpermission') return undefined;
   let fixDomain = domainConfig.domain;
 
   if (domainConfig.chibi || domainConfig.proxy) {
@@ -81,38 +114,40 @@ async function registerScript(domainConfig: domainType) {
     fixDomain = fixDomain.replace(/:\d+/, '');
   }
 
-  try {
-    const scriptConfig = {
-      id: fixDomain,
-      js: ['vendor/jquery.min.js', 'i18n.js'],
-      matches: [fixDomain],
-      allFrames: false,
-      runAt: 'document_start' as const,
-      world: undefined as 'MAIN' | 'ISOLATED' | undefined,
-    };
+  const scriptConfig: scriptConfigType = {
+    id: fixDomain,
+    js: ['vendor/jquery.min.js', 'i18n.js'],
+    matches: [fixDomain],
+    allFrames: false,
+    runAt: 'document_start',
+    world: undefined,
+  };
 
-    if (domainConfig.page === 'iframe' || domainConfig.player) {
-      scriptConfig.js.push('content/iframe.js');
-      scriptConfig.allFrames = true;
-    } else if (domainConfig.chibi) {
-      scriptConfig.js.push('content/chibi.js');
-      scriptConfig.js.push('content/content-script.js');
-    } else if (domainConfig.proxy) {
-      scriptConfig.id = `${scriptConfig.id}-${domainConfig.page}`;
-      scriptConfig.js = [domainConfig.proxy];
-      scriptConfig.world = 'MAIN';
-    } else {
-      scriptConfig.js.push(`content/page_${domainConfig.page}.js`);
-      scriptConfig.js.push('content/content-script.js');
-    }
-
-    await chrome.scripting.registerContentScripts([scriptConfig]);
-  } catch (e) {
-    logger.error(`Could not add listener for ${fixDomain}`, e);
-    return;
+  if (domainConfig.page === 'iframe' || domainConfig.player) {
+    scriptConfig.js.push('content/iframe.js');
+    scriptConfig.allFrames = true;
+  } else if (domainConfig.chibi) {
+    scriptConfig.js.push('content/chibi.js');
+    scriptConfig.js.push('content/content-script.js');
+  } else if (domainConfig.proxy) {
+    scriptConfig.id = `${scriptConfig.id}-${domainConfig.page}`;
+    scriptConfig.js = [domainConfig.proxy];
+    scriptConfig.world = 'MAIN';
+  } else {
+    scriptConfig.js.push(`content/page_${domainConfig.page}.js`);
+    scriptConfig.js.push('content/content-script.js');
   }
 
-  logger.m('registred').m(domainConfig.page).log(fixDomain);
+  return scriptConfig;
+}
+
+async function registerScript(scriptConfig: scriptConfigType) {
+  try {
+    await chrome.scripting.registerContentScripts([scriptConfig]);
+    logger.m('registred').log(scriptConfig.id);
+  } catch (e) {
+    logger.error(`Could not add listener for ${scriptConfig.id}`, e);
+  }
 }
 
 export async function cleanupCustomDomains() {
