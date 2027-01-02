@@ -390,75 +390,48 @@ export class SearchClass {
 
     logger.log(url);
 
-    function handleResult(response, i, This: SearchClass): SearchResult {
-      const link = getLink(response, i);
-      let id = 0;
-      let sim = { same: false, value: 0 };
-      if (link !== false) {
-        try {
-          if (This.type === 'manga' || This.type === 'novel') {
-            const typeCheck = response.responseText
-              .split(`href="${link}" id="si`)[1]
-              .split('</tr>')[0];
-            const linkIsNovel = typeCheck.indexOf('Novel') !== -1;
-
-            if ((This.type === 'manga' && linkIsNovel) || (This.type === 'novel' && !linkIsNovel)) {
-              logger.log(`${linkIsNovel ? 'Novel Found' : 'Novel Not found'} check next entry`);
-              return handleResult(response, i + 1, This);
-            }
-          }
-
-          const malTitle = getTitle(response, link);
-          sim = SearchClass.similarity(malTitle, This.sanitizedTitle);
-          id = parseInt(link.split('/')[4]);
-        } catch (e) {
-          logger.error(e);
-        }
-      }
-
-      return {
-        id,
-        url: link,
-        offset: 0,
-        provider: 'mal',
-        similarity: sim,
-      };
-    }
-
-    function getLink(response, i) {
-      try {
-        return response.responseText.split('<a class="hoverinfo_trigger" href="')[i].split('"')[0];
-      } catch (e) {
-        logger.error(e);
-        try {
-          return response.responseText
-            .split('class="picSurround')
-            [i].split('<a')[1]
-            .split('href="')[1]
-            .split('"')[0];
-        } catch (e2) {
-          logger.error(e2);
-          return false;
-        }
-      }
-    }
-
-    function getTitle(response, link) {
-      try {
-        const id = link.split('/')[4];
-        return response.responseText.split(`rel="#sinfo${id}"><strong>`)[1].split('<')[0];
-      } catch (e) {
-        logger.error(e);
-        return '';
-      }
-    }
-
     const response = await api.request.xhr('GET', url);
 
-    if (!response || response.responseText?.includes('  error ')) return false;
-    if (!response || response.responseText?.includes('No titles that matched')) return false;
+    if (!response || !response.responseText) return false;
+    if (response.responseText.includes('  error ')) return false;
+    if (response.responseText.includes('No titles that matched')) return false;
 
-    return handleResult(response, 1, this);
+    const isCorrectType = (isNovel: boolean) =>
+      this.type === 'anime' || (this.type === 'novel') === isNovel;
+
+    const toResult = (link: string, id: string, malTitle: string): SearchResult => ({
+      id: parseInt(id),
+      url: link,
+      offset: 0,
+      provider: 'mal',
+      similarity: SearchClass.similarity(malTitle, this.sanitizedTitle),
+    });
+
+    // A single exact match redirects to the entry instead of showing the results
+    const entry = /^https:\/\/myanimelist\.net\/(?:anime|manga)\/(\d+)(?:\/|$)/.exec(
+      response.finalUrl,
+    );
+    if (entry) {
+      logger.log('Redirected to', response.finalUrl);
+      const title = /<meta property="og:title" content="([^"]*)"/.exec(response.responseText);
+      const isNovel = /Type:<\/span>\s*<a [^>]*type=(?:light)?novels?"/i.test(
+        response.responseText,
+      );
+      if (!title || !isCorrectType(isNovel)) return false;
+      return toResult(response.finalUrl, entry[1], title[1]);
+    }
+
+    const results: RegExpMatchArray[] = [
+      ...response.responseText.matchAll(
+        /<a\s[^>]*href="(https:\/\/myanimelist\.net\/(?:anime|manga)\/(\d+)[^"]*)"\s+id="sinfo\2"[^>]*>\s*<strong>([^<]*)</g,
+      ),
+    ];
+    const found = results.find(result => {
+      const row = response.responseText.slice(result.index).split('</tr>')[0];
+      return isCorrectType(row.includes('Novel'));
+    });
+
+    return found ? toResult(found[1], found[2], found[3]) : false;
   }
 
   public async pageSearch(): Promise<SearchResult | false> {

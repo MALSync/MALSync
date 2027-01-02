@@ -178,6 +178,66 @@ describe('Mal Search', function() {
   });
 });
 
+describe('Mal Search Parsing', function () {
+  const row = (type, id, slug, title, extra = '') => `
+    <div class="picSurround"><a
+      class="hoverinfo_trigger"        href="https://myanimelist.net/${type}/${id}/${slug}"
+      id="sarea${id}" rel="#sinfo${id}"><img /></a></div>
+    <a
+      class="hoverinfo_trigger fw-b fl-l"
+      href="https://myanimelist.net/${type}/${id}/${slug}"
+      id="sinfo${id}"
+      rel="#sinfo${id}"
+    >
+      <strong>${title}</strong>
+    </a><td>${extra}</td></tr>`;
+
+  const search = (title, type, response) => {
+    global.api = { request: { xhr: async () => ({ status: 200, ...response }) } };
+    return new SearchClass(title, type, 'identifier').malSearch();
+  };
+
+  it('Result list', async function () {
+    const res = await search('Sousou no Frieren', 'anime', {
+      finalUrl: 'https://myanimelist.net/anime.php?q=Sousou%20no%20Frieren',
+      responseText: row('anime', 52991, 'Sousou_no_Frieren', 'Sousou no Frieren'),
+    });
+    expect(res).to.deep.include({
+      id: 52991,
+      url: 'https://myanimelist.net/anime/52991/Sousou_no_Frieren',
+      similarity: { same: true, value: 1 },
+    });
+  });
+
+  it('Redirect to the entry', async function () {
+    const res = await search('BANANA FISH', 'anime', {
+      finalUrl: 'https://myanimelist.net/anime/36649/Banana_Fish',
+      responseText: `<meta property="og:title" content="Banana Fish">
+        <div class="picSurround"><a href="https://myanimelist.net/character/13580/Aslan_Jade_Callenreese"></a></div>`,
+    });
+    expect(res).to.deep.include({
+      id: 36649,
+      url: 'https://myanimelist.net/anime/36649/Banana_Fish',
+      similarity: { same: true, value: 1 },
+    });
+  });
+
+  it('Manga and novel', async function () {
+    const response = {
+      finalUrl: 'https://myanimelist.net/manga.php?q=Overlord',
+      responseText:
+        row('manga', 81669, 'Overlord', 'Overlord', 'Light Novel') +
+        row('manga', 85781, 'Overlord', 'Overlord', 'Manga'),
+    };
+    expect(await search('Overlord', 'novel', response)).to.have.property('id', 81669);
+    expect(await search('Overlord', 'manga', response)).to.have.property('id', 85781);
+  });
+
+  it('Nothing found', async function () {
+    expect(await search('a', 'anime', { finalUrl: '', responseText: '<html></html>' })).to.equal(false);
+  });
+});
+
 describe('Page Search', function() {
   // TODO: Reimplement
   return;
