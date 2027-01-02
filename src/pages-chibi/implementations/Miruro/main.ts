@@ -34,6 +34,7 @@ export const Miruro: PageInterface = {
     getTitle($c) {
       return $c
         .coalesce(
+          $c.fn($c.querySelector('.watch-anime-title').ifNotReturn().text().trim().run()).run(),
           $c.fn($c.querySelector('h1 a').ifNotReturn().text().trim().run()).run(),
           $c.fn($c.querySelector('h2').ifNotReturn().text().trim().run()).run(),
         )
