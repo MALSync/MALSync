@@ -257,6 +257,44 @@
             }
         }
     },
+    "syncPage_flashm_nothing_anime": {
+        "message": "Not updated: $page$ is already at episode $epNr$",
+        "description": "Shown when the list is already at or past the current episode",
+        "placeholders": {
+            "page": {
+                "content": "$1",
+                "example": "MAL"
+            },
+            "epNr": {
+                "content": "$2",
+                "example": "3"
+            }
+        }
+    },
+    "syncPage_flashm_nothing_manga": {
+        "message": "Not updated: $page$ is already at chapter $epNr$",
+        "description": "Shown when the list is already at or past the current chapter",
+        "placeholders": {
+            "page": {
+                "content": "$1",
+                "example": "MAL"
+            },
+            "epNr": {
+                "content": "$2",
+                "example": "3"
+            }
+        }
+    },
+    "syncPage_flashm_nothing_completed": {
+        "message": "Not updated: already completed on $page$",
+        "description": "Shown when the entry is already completed on the list",
+        "placeholders": {
+            "page": {
+                "content": "$1",
+                "example": "MAL"
+            }
+        }
+    },
     "syncPage_flashm_sync_anime": {
         "message": "Update $page$ to episode $epNr$",
         "description": "Update MAL to episode 3",

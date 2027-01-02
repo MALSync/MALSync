@@ -101,6 +101,23 @@
           "3": "https://miruro.cx/watch/juZNWYRnOYRELpt-gouK7k83HEhT9qZ2/ranma12-2024-season-3?ep=3"
         }
       }
+    },
+    {
+      "url": "https://miruro.cx/watch/ttCUWW94F4XqxDCB82dDha9fCrp1Z2Nj/banana-fish?ep=3&audio=sub",
+      "expected": {
+        "sync": true,
+        "title": "BANANA FISH",
+        "identifier": "ttCUWW94F4XqxDCB82dDha9fCrp1Z2Nj",
+        "uiSelector": false,
+        "overviewUrl": "https://miruro.cx/info/ttCUWW94F4XqxDCB82dDha9fCrp1Z2Nj/banana-fish",
+        "image": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx100388-hjkg1AnlJR5z.jpg",
+        "episode": 3,
+        "epList": {
+          "1": "https://miruro.cx/watch/ttCUWW94F4XqxDCB82dDha9fCrp1Z2Nj/banana-fish?ep=1&audio=sub",
+          "2": "https://miruro.cx/watch/ttCUWW94F4XqxDCB82dDha9fCrp1Z2Nj/banana-fish?ep=2&audio=sub",
+          "3": "https://miruro.cx/watch/ttCUWW94F4XqxDCB82dDha9fCrp1Z2Nj/banana-fish?ep=3&audio=sub"
+        }
+      }
     }
   ]
 }
